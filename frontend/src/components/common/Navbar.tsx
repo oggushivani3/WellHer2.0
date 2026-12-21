@@ -2,20 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
 import { useState } from "react";
 import { Menu, X, User, LogOut } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
-
-export interface NavUserSummary {
-  name: string;
-  email: string;
-}
-
-interface NavbarProps {
-  /** Wired to the real Auth.js session in Phase 5. */
-  user?: NavUserSummary | null;
-  onLogout?: () => void;
-}
 
 const NAV_LINKS = [
   { href: "/", label: "Home", accent: "text-ink" },
@@ -29,13 +19,22 @@ const NAV_LINKS = [
   },
 ];
 
-export function Navbar({ user = null, onLogout }: NavbarProps) {
+export function Navbar() {
   const pathname = usePathname();
+  const { data: session, status } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const user = session?.user;
+  const isLoading = status === "loading";
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
     return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
+  const handleLogout = async () => {
+    setMobileOpen(false);
+    await signOut({ callbackUrl: "/" });
   };
 
   return (
@@ -69,19 +68,26 @@ export function Navbar({ user = null, onLogout }: NavbarProps) {
         </nav>
 
         {/* Desktop auth actions */}
-        <div className="hidden md:flex items-center gap-2.5">
-          {user ? (
+        <div className="hidden md:flex items-center gap-2.5 min-w-[170px] justify-end">
+          {isLoading ? (
+            <div
+              aria-hidden="true"
+              className="h-9 w-28 rounded-full bg-cream-soft animate-pulse"
+            />
+          ) : user ? (
             <>
               <Link
                 href="/complete-profile"
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-medium text-ink bg-surface border border-line hover:bg-cream-soft transition-colors"
               >
                 <User className="h-4 w-4 text-sage" />
-                <span className="max-w-[120px] truncate">{user.name}</span>
+                <span className="max-w-[110px] truncate">
+                  {user.name || "Profile"}
+                </span>
               </Link>
               <button
                 type="button"
-                onClick={onLogout}
+                onClick={handleLogout}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-medium text-blush-dark hover:bg-blush-soft transition-colors cursor-pointer"
               >
                 <LogOut className="h-4 w-4" />
@@ -152,14 +158,11 @@ export function Navbar({ user = null, onLogout }: NavbarProps) {
                   className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium bg-surface border border-line text-ink"
                 >
                   <User className="h-4 w-4 text-sage" />
-                  Profile ({user.name})
+                  Profile ({user.name || "Account"})
                 </Link>
                 <button
                   type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    onLogout?.();
-                  }}
+                  onClick={handleLogout}
                   className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium bg-blush-soft text-blush-dark"
                 >
                   <LogOut className="h-4 w-4" />
