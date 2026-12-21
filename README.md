@@ -187,3 +187,4 @@ This repository uses five branches:
 - [ ] **Phase 10:** Nutrition history, charts, weekly emoji tracker, streaks
 - [ ] **Phase 11:** FemTech & Mental Wellbeing integration contracts, shared auth & navigation checks
 - [ ] **Phase 12:** Full test suite (Vitest, RTL, Playwright), security review, deployment prep, final README
+"# WellHer2.0" 
