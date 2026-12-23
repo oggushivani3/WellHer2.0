@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
-import { ArrowRight, Heart, Sparkles, X } from "lucide-react";
+import { ArrowRight, Heart, MailCheck, MailWarning, Sparkles, X } from "lucide-react";
 
 interface WelcomeModalProps {
   open: boolean;
   userName: string;
+  userEmail?: string;
+  emailVerificationSent?: boolean;
+  emailDeliveryConfigured?: boolean;
   autoSignedIn: boolean;
   onContinue: () => void;
   onSecondary?: () => void;
@@ -14,6 +17,9 @@ interface WelcomeModalProps {
 export function WelcomeModal({
   open,
   userName,
+  userEmail,
+  emailVerificationSent = false,
+  emailDeliveryConfigured = false,
   autoSignedIn,
   onContinue,
   onSecondary,
@@ -44,7 +50,7 @@ export function WelcomeModal({
       aria-labelledby="welcome-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#32123b]/35 backdrop-blur-sm"
     >
-      <div className="relative w-full max-w-md overflow-hidden rounded-[2rem] border border-berry-border bg-surface p-7 sm:p-9 text-center shadow-hover animate-pop-in">
+      <div className="relative w-full max-w-md overflow-hidden rounded-[2rem] border border-berry-border bg-surface p-6 sm:p-9 text-center shadow-hover animate-pop-in">
         {/* Soft pastel ambient washes */}
         <div
           aria-hidden="true"
@@ -94,7 +100,30 @@ export function WelcomeModal({
             </p>
           </div>
 
-          <div className="flex flex-col gap-2.5 pt-2">
+          {/* Honest confirmation email delivery status */}
+          {emailVerificationSent ? (
+            <div className="rounded-2xl border border-sage-border bg-sage-soft/80 px-4 py-3 text-xs text-sage-dark flex items-start gap-2.5 text-left leading-relaxed">
+              <MailCheck className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>
+                We sent a confirmation email to{" "}
+                <strong className="font-semibold break-all">
+                  {userEmail || "your email"}
+                </strong>
+                . Please check your inbox (or spam folder).
+              </span>
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-peach-border bg-peach-soft/80 px-4 py-3 text-xs text-peach-dark flex items-start gap-2.5 text-left leading-relaxed">
+              <MailWarning className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>
+                {emailDeliveryConfigured
+                  ? "We couldn't deliver the confirmation email right now. You can still continue setting up your profile."
+                  : "Email delivery (SMTP) isn't configured on this server yet, so no confirmation email was sent. Add EMAIL_SERVER_* settings in frontend/.env.local to enable real emails."}
+              </span>
+            </div>
+          )}
+
+          <div className="flex flex-col gap-2.5 pt-1">
             <button
               type="button"
               onClick={onContinue}

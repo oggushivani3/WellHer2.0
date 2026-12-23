@@ -18,6 +18,9 @@ export function SignupForm() {
   const [submitting, setSubmitting] = useState(false);
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   const [welcomeName, setWelcomeName] = useState("");
+  const [welcomeEmail, setWelcomeEmail] = useState("");
+  const [emailSent, setEmailSent] = useState(false);
+  const [emailConfigured, setEmailConfigured] = useState(false);
   const [autoSignedIn, setAutoSignedIn] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -52,7 +55,12 @@ export function SignupForm() {
       const result = (await response.json()) as {
         success: boolean;
         message?: string;
-        data?: { name?: string };
+        data?: {
+          name?: string;
+          email?: string;
+          emailVerificationSent?: boolean;
+          emailDeliveryConfigured?: boolean;
+        };
       };
 
       if (!response.ok || !result.success) {
@@ -70,6 +78,9 @@ export function SignupForm() {
       });
 
       setWelcomeName(result.data?.name?.trim() || name.trim());
+      setWelcomeEmail(result.data?.email?.trim() || email.trim());
+      setEmailSent(Boolean(result.data?.emailVerificationSent));
+      setEmailConfigured(Boolean(result.data?.emailDeliveryConfigured));
       setAutoSignedIn(!signInResult?.error);
       setSubmitting(false);
       setWelcomeOpen(true);
@@ -100,6 +111,9 @@ export function SignupForm() {
       <WelcomeModal
         open={welcomeOpen}
         userName={welcomeName}
+        userEmail={welcomeEmail}
+        emailVerificationSent={emailSent}
+        emailDeliveryConfigured={emailConfigured}
         autoSignedIn={autoSignedIn}
         onContinue={handleWelcomeContinue}
         onSecondary={handleWelcomeHome}
