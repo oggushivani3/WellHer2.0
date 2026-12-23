@@ -12,7 +12,6 @@ import {
   UserCheck,
 } from "lucide-react";
 import { HeroCarousel } from "@/components/common/HeroCarousel";
-import { InteractivePreview } from "@/components/common/InteractivePreview";
 import { Reveal } from "@/components/common/Reveal";
 
 const MODULES = [
@@ -134,35 +133,48 @@ export default function HomePage() {
       {/* Full-bleed animated background image hero with words floating on theme */}
       <HeroCarousel />
 
-      {/* Interactive Nutrition & Water Intake Snapshot */}
+      {/* Why WellHer — Supportive, clear, and trustworthy 4-card section */}
       <section className="mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <Reveal>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-            <div className="max-w-2xl space-y-2.5">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-berry-dark">
-                Inside WellHer
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
-                Real wellness tools that feel gentle and joyful
-              </h2>
-              <p className="text-base text-ink-muted leading-relaxed">
-                Click the water glasses below to see your daily hydration goal
-                ring respond in real time.
-              </p>
-            </div>
-            <Link
-              href="/signup"
-              className="inline-flex items-center gap-2 self-start md:self-auto rounded-full bg-berry-soft border border-berry-border px-5 py-2.5 text-sm font-semibold text-berry-dark hover:bg-berry hover:text-white transition-colors"
-            >
-              Start tracking yours
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+          <div className="max-w-2xl space-y-3 mb-10 sm:mb-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-berry-dark">
+              Why WellHer
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink leading-tight">
+              Designed to feel supportive, clear, and trustworthy
+            </h2>
+            <p className="text-base text-ink-muted leading-relaxed">
+              Women&apos;s health needs change across every stage of life. WellHer
+              gives each pillar its own dedicated space while keeping your profile
+              and privacy simple.
+            </p>
           </div>
         </Reveal>
 
-        <Reveal delayMs={100}>
-          <InteractivePreview />
-        </Reveal>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+          {PLATFORM_HIGHLIGHTS.map((item, idx) => {
+            const Icon = item.icon;
+            return (
+              <Reveal key={item.title} delayMs={idx * 80}>
+                <div className="h-full rounded-3xl border border-line bg-surface p-6 shadow-card card-lift space-y-4">
+                  <div
+                    className={`h-11 w-11 rounded-2xl border flex items-center justify-center ${item.tone}`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <h3 className="text-base font-semibold text-ink">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-ink-muted leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+            );
+          })}
+        </div>
       </section>
 
       {/* Three Photorealistic Module Cards */}
@@ -328,30 +340,14 @@ export default function HomePage() {
               ))}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              {PLATFORM_HIGHLIGHTS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.title}
-                    className="rounded-2xl border border-line bg-surface p-4 shadow-xs card-lift flex items-start gap-3"
-                  >
-                    <span
-                      className={`h-10 w-10 rounded-xl border flex items-center justify-center shrink-0 ${item.tone}`}
-                    >
-                      <Icon className="h-4.5 w-4.5" />
-                    </span>
-                    <div>
-                      <h3 className="text-sm font-semibold text-ink">
-                        {item.title}
-                      </h3>
-                      <p className="text-xs text-ink-muted mt-0.5 leading-relaxed">
-                        {item.description}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="pt-2">
+              <Link
+                href="/signup"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-berry to-berry-dark px-7 py-3 text-sm font-semibold text-white shadow-soft transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                Explore NutriTech
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
           </Reveal>
         </div>
