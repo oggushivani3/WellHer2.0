@@ -64,7 +64,7 @@ export function BrandLogo({ href = "/", size = "md" }: BrandLogoProps) {
           Well<span className="text-berry">Her</span>
         </span>
         {size === "md" && (
-          <span className="text-[10px] font-medium tracking-[0.06em] text-ink-muted mt-0.5">
+          <span className="hidden sm:block text-[10px] font-medium tracking-[0.06em] text-ink-muted mt-0.5 whitespace-nowrap">
             Healthy You, Happier You
           </span>
         )}
