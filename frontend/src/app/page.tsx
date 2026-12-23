@@ -5,13 +5,13 @@ import {
   Heart,
   HeartPulse,
   Leaf,
-  Lock,
   Salad,
   ShieldCheck,
   SmilePlus,
   Sparkles,
   UserCheck,
 } from "lucide-react";
+import { HeroCarousel } from "@/components/common/HeroCarousel";
 import { InteractivePreview } from "@/components/common/InteractivePreview";
 import { Reveal } from "@/components/common/Reveal";
 
@@ -131,131 +131,8 @@ const EMOJI_LEGEND = [
 export default function HomePage() {
   return (
     <div className="flex flex-col">
-      {/* Hero Section — Blush & Berry editorial banner with real photography */}
-      <section className="relative overflow-hidden border-b border-line">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -left-16 h-80 w-80 rounded-full bg-berry-soft blur-3xl animate-pulse-ring"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-10 right-0 h-96 w-96 rounded-full bg-lavender-soft blur-3xl animate-float-slow"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-16 left-1/3 h-72 w-72 rounded-full bg-peach-soft blur-3xl animate-float-delayed"
-        />
-
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            {/* Left Copy */}
-            <div className="lg:col-span-6 space-y-6 animate-fade-up">
-              <div className="inline-flex items-center gap-2 rounded-full border border-berry-border bg-surface/90 px-4 py-1.5 text-xs font-semibold text-berry-dark shadow-xs">
-                <Sparkles className="h-3.5 w-3.5 text-berry" />
-                Healthy You, Happier You ♡
-              </div>
-
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.6rem] font-bold tracking-tight text-ink leading-[1.08]">
-                Eat smart.{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-berry via-berry-dark to-lavender-dark animate-gradient-flow">
-                  Feel great.
-                </span>
-                <span className="block mt-1">Thrive every day.</span>
-              </h1>
-
-              <p className="text-base sm:text-lg text-ink-muted max-w-xl leading-relaxed">
-                WellHer unites{" "}
-                <strong className="font-semibold text-ink">NutriTech</strong>{" "}
-                nutrition care,{" "}
-                <strong className="font-semibold text-ink">FemTech</strong>{" "}
-                reproductive health insights, and{" "}
-                <strong className="font-semibold text-ink">
-                  Mental Wellbeing
-                </strong>{" "}
-                support inside one calm, personalised women&apos;s wellness
-                platform.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-3.5 pt-2 animate-fade-up-delay-1">
-                <Link
-                  href="/signup"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-berry via-berry-dark to-berry px-7 py-3.5 text-sm font-semibold text-white shadow-soft animate-gradient-flow transition-transform duration-200 hover:-translate-y-0.5"
-                >
-                  Create free account
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/login"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-line-strong bg-surface/95 px-7 py-3.5 text-sm font-semibold text-ink hover:bg-berry-soft/80 hover:border-berry-border transition-all duration-200"
-                >
-                  Log in to WellHer
-                </Link>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-ink-soft animate-fade-up-delay-2">
-                <span className="inline-flex items-center gap-1.5">
-                  <Lock className="h-3.5 w-3.5 text-berry" />
-                  Private &amp; encrypted
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Heart className="h-3.5 w-3.5 text-berry" />
-                  Built for every life stage
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Leaf className="h-3.5 w-3.5 text-sage" />
-                  Indian &amp; global foods
-                </span>
-              </div>
-            </div>
-
-            {/* Right Real Photographic Hero Collage with Animated Floating Pills */}
-            <div className="lg:col-span-6 relative animate-fade-up-delay-1">
-              <div className="relative rounded-[2.25rem] border-2 border-white bg-gradient-to-br from-berry-soft via-surface to-lavender-soft p-3 shadow-soft">
-                <div className="relative aspect-[16/11] w-full overflow-hidden rounded-[1.75rem]">
-                  <Image
-                    src="/images/hero-breakfast.jpg"
-                    alt="Fresh berry and banana oatmeal bowl with granola and chia seeds on a soft blush-pink linen table"
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover transition-transform duration-700 hover:scale-105"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#32123b]/25 via-transparent to-transparent"
-                  />
-                </div>
-
-                {/* Floating badge — top left */}
-                <div className="hidden sm:flex items-center gap-2.5 absolute -top-4 -left-4 rounded-2xl border border-line bg-surface/95 backdrop-blur-md px-4 py-2.5 shadow-soft animate-float-slow">
-                  <span className="h-9 w-9 rounded-xl bg-sage-soft border border-sage-border flex items-center justify-center text-sage-dark font-bold text-xs">
-                    78%
-                  </span>
-                  <div className="leading-tight">
-                    <p className="text-xs font-bold text-ink">Daily Nutrition</p>
-                    <p className="text-[11px] text-ink-soft">Balanced preview</p>
-                  </div>
-                </div>
-
-                {/* Floating badge — bottom right */}
-                <div className="flex items-center gap-2.5 absolute -bottom-5 right-3 sm:-right-4 rounded-2xl border border-berry-border bg-surface/95 backdrop-blur-md px-4 py-2.5 shadow-soft animate-float-delayed">
-                  <span className="h-9 w-9 rounded-xl bg-berry-soft flex items-center justify-center text-berry">
-                    <Sparkles className="h-4 w-4" />
-                  </span>
-                  <div className="leading-tight">
-                    <p className="text-xs font-bold text-ink">
-                      AI Meal Planner
-                    </p>
-                    <p className="text-[11px] text-ink-soft">
-                      Tailored to your stage
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Full-bleed animated background image hero with words floating on theme */}
+      <HeroCarousel />
 
       {/* Interactive Nutrition & Water Intake Snapshot */}
       <section className="mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20">

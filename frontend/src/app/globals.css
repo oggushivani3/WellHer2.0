@@ -200,6 +200,22 @@ body {
     transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@keyframes kenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.07) translate3d(-1.2%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(0.8%, 0.4%, 0);
+  }
+}
+
+.animate-ken-burns {
+  animation: kenBurns 18s ease-in-out infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-slow,
   .animate-float-delayed,
@@ -208,7 +224,8 @@ body {
   .animate-fade-up-delay-2,
   .animate-gradient-flow,
   .animate-pulse-ring,
-  .animate-bar-rise {
+  .animate-bar-rise,
+  .animate-ken-burns {
     animation: none !important;
   }
 
