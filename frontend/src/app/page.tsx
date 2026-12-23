@@ -63,7 +63,7 @@ const MODULES = [
     description:
       "A warm, supportive space designed for mental wellness and emotional care—built independently inside WellHer with unified authentication and navigation.",
     href: "/mentalwellbeing",
-    image: "/images/module-mental.jpg",
+    image: "/images/module-mental-lotus.jpg",
     imageAlt:
       "Serene woman meditating in a soft pink wellness room surrounded by lotus artwork, mood tracker, sleep, meditation, yoga, and stress relief cards",
     highlights: [

@@ -19,7 +19,7 @@ const SLIDES = [
     caption: "Personalised for your goals",
   },
   {
-    src: "/images/module-mental.jpg",
+    src: "/images/module-mental-lotus.jpg",
     alt: "Serene woman meditating in a soft pink wellness room surrounded by lotus artwork and mindfulness highlights",
     tag: "Mental Wellbeing · Feel Calm",
     caption: "Gentle emotional support",
