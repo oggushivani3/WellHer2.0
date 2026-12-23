@@ -4,6 +4,7 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { WelcomeModal } from "./WelcomeModal";
 
 export function SignupForm() {
   const router = useRouter();
@@ -15,6 +16,9 @@ export function SignupForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
+  const [welcomeName, setWelcomeName] = useState("");
+  const [autoSignedIn, setAutoSignedIn] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -48,6 +52,7 @@ export function SignupForm() {
       const result = (await response.json()) as {
         success: boolean;
         message?: string;
+        data?: { name?: string };
       };
 
       if (!response.ok || !result.success) {
@@ -56,7 +61,7 @@ export function SignupForm() {
         return;
       }
 
-      // Sign the user in automatically and direct them to profile completion.
+      // Sign the user in automatically behind the scenes, then show the personalized welcome popup.
       const signInResult = await signIn("credentials", {
         email,
         password,
@@ -64,21 +69,42 @@ export function SignupForm() {
         redirect: false,
       });
 
-      if (signInResult?.error) {
-        router.push("/login?registered=1");
-        return;
-      }
-
-      router.push("/complete-profile");
-      router.refresh();
+      setWelcomeName(result.data?.name?.trim() || name.trim());
+      setAutoSignedIn(!signInResult?.error);
+      setSubmitting(false);
+      setWelcomeOpen(true);
     } catch {
       setError("Network error. Please check your connection and try again.");
       setSubmitting(false);
     }
   };
 
+  const handleWelcomeContinue = () => {
+    setWelcomeOpen(false);
+    if (autoSignedIn) {
+      router.push("/complete-profile");
+    } else {
+      router.push("/login?registered=1");
+    }
+    router.refresh();
+  };
+
+  const handleWelcomeHome = () => {
+    setWelcomeOpen(false);
+    router.push("/");
+    router.refresh();
+  };
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <>
+      <WelcomeModal
+        open={welcomeOpen}
+        userName={welcomeName}
+        autoSignedIn={autoSignedIn}
+        onContinue={handleWelcomeContinue}
+        onSecondary={handleWelcomeHome}
+      />
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {error && (
         <div
           role="alert"
@@ -203,6 +229,7 @@ export function SignupForm() {
         {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
         {submitting ? "Creating account..." : "Create free account"}
       </button>
-    </form>
+      </form>
+    </>
   );
 }

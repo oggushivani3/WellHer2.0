@@ -214,6 +214,21 @@ body {
   }
 }
 
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-pop-in {
+  animation: popIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .animate-ken-burns {
   animation: kenBurns 18s ease-in-out infinite alternate;
 }
@@ -227,6 +242,7 @@ body {
   .animate-gradient-flow,
   .animate-pulse-ring,
   .animate-bar-rise,
+  .animate-pop-in,
   .animate-ken-burns {
     animation: none !important;
   }
