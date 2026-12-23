@@ -65,7 +65,7 @@ const MODULES = [
     href: "/mentalwellbeing",
     image: "/images/module-mental.jpg",
     imageAlt:
-      "Serene woman meditating on a soft blush-pink lotus backdrop surrounded by mood tracker, better sleep, guided meditation, yoga, and stress relief cards",
+      "Serene woman meditating in a soft pink wellness room surrounded by lotus artwork, mood tracker, sleep, meditation, yoga, and stress relief cards",
     highlights: [
       "Dedicated independent module space",
       "Shared WellHer login & user profile",
@@ -196,13 +196,13 @@ export default function HomePage() {
                     className={`group h-full overflow-hidden rounded-[2rem] border bg-surface ${mod.cardBorder} shadow-card card-lift flex flex-col`}
                   >
                     {/* Real Editorial Photo */}
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#fdf3f8]">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-berry-soft/60">
                       <Image
                         src={mod.image}
                         alt={mod.imageAlt}
                         fill
                         sizes="(max-width: 1024px) 100vw, 33vw"
-                        className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                        className="object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                       <div
                         aria-hidden="true"

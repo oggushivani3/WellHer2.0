@@ -20,7 +20,7 @@ const SLIDES = [
   },
   {
     src: "/images/module-mental.jpg",
-    alt: "Serene woman meditating on a soft blush-pink lotus backdrop surrounded by mood tracker, sleep, guided meditation, yoga, and stress relief cards",
+    alt: "Serene woman meditating in a soft pink wellness room surrounded by lotus artwork and mindfulness highlights",
     tag: "Mental Wellbeing · Feel Calm",
     caption: "Gentle emotional support",
   },
