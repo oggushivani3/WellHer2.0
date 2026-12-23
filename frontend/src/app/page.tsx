@@ -65,7 +65,7 @@ const MODULES = [
     href: "/mentalwellbeing",
     image: "/images/module-mental.jpg",
     imageAlt:
-      "Peaceful smiling young woman in a pastel blush knit cardigan enjoying warm tea beside a sunlit window",
+      "Serene woman meditating on a soft blush-pink lotus backdrop surrounded by mood tracker, better sleep, guided meditation, yoga, and stress relief cards",
     highlights: [
       "Dedicated independent module space",
       "Shared WellHer login & user profile",
@@ -109,22 +109,6 @@ const PLATFORM_HIGHLIGHTS = [
     icon: ShieldCheck,
     tone: "bg-sky-soft text-sky border-sky-border",
   },
-];
-
-const LIFE_STAGES = [
-  "Childhood",
-  "Adolescence",
-  "Adulthood",
-  "Pregnancy",
-  "Breastfeeding",
-  "Older Adulthood",
-];
-
-const EMOJI_LEGEND = [
-  { emoji: "🥦✨", label: "Balanced logged day" },
-  { emoji: "🥹🥣", label: "Needs more attention" },
-  { emoji: "🍕🎉", label: "Less nutrient-dense day" },
-  { emoji: "🕵️‍♀️📭", label: "No entries recorded" },
 ];
 
 export default function HomePage() {
@@ -212,13 +196,13 @@ export default function HomePage() {
                     className={`group h-full overflow-hidden rounded-[2rem] border bg-surface ${mod.cardBorder} shadow-card card-lift flex flex-col`}
                   >
                     {/* Real Editorial Photo */}
-                    <div className="relative aspect-[4/3] w-full overflow-hidden">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#fdf3f8]">
                       <Image
                         src={mod.image}
                         alt={mod.imageAlt}
                         fill
                         sizes="(max-width: 1024px) 100vw, 33vw"
-                        className="object-cover transition-transform duration-700 group-hover:scale-105"
+                        className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
                       />
                       <div
                         aria-hidden="true"
@@ -271,90 +255,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Real Lifestyle Photo Split — Life-Stage Nutrition & Emoji Reflections */}
-      <section className="mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          <Reveal className="lg:col-span-6">
-            <div className="relative rounded-[2.25rem] border-2 border-white bg-gradient-to-br from-peach-soft via-surface to-berry-soft p-3 shadow-soft">
-              <div className="relative aspect-[16/11] w-full overflow-hidden rounded-[1.75rem]">
-                <Image
-                  src="/images/lifestyle-salad.jpg"
-                  alt="Smiling young woman holding a fresh colorful avocado and chickpea salad bowl in a bright sunlit kitchen"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover transition-transform duration-700 hover:scale-105"
-                />
-              </div>
-
-              <div className="mt-3 sm:mt-0 sm:absolute sm:-bottom-5 sm:left-5 sm:right-5 lg:right-auto rounded-2xl border border-line bg-surface/95 backdrop-blur-md px-4 py-3 shadow-soft sm:animate-float-slow">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-berry-dark mb-1.5">
-                  Kind weekly reflections
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {EMOJI_LEGEND.map((item) => (
-                    <span
-                      key={item.label}
-                      title={item.label}
-                      className="inline-flex items-center gap-1 rounded-full bg-cream-soft border border-line px-2.5 py-1 text-xs font-medium text-ink"
-                    >
-                      <span>{item.emoji}</span>
-                      <span className="text-[11px] text-ink-muted sm:hidden xl:inline">
-                        {item.label}
-                      </span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </Reveal>
-
-          <Reveal delayMs={120} className="lg:col-span-6 space-y-6 pt-2 sm:pt-6 lg:pt-0">
-            <div className="space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-sage-dark">
-                Life-Stage Care
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
-                Guidance that grows with every chapter of womanhood
-              </h2>
-              <p className="text-base text-ink-muted leading-relaxed">
-                From adolescence to pregnancy, breastfeeding, and older
-                adulthood, WellHer never assumes from age alone—you always
-                confirm your life stage, dietary preferences, and goals.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-2.5">
-              {LIFE_STAGES.map((stage, i) => (
-                <span
-                  key={stage}
-                  className={`rounded-full border px-4 py-2 text-xs font-semibold transition-transform duration-200 hover:-translate-y-0.5 ${
-                    i % 3 === 0
-                      ? "bg-berry-soft text-berry-dark border-berry-border"
-                      : i % 3 === 1
-                        ? "bg-sage-soft text-sage-dark border-sage-border"
-                        : "bg-lavender-soft text-lavender-dark border-lavender-border"
-                  }`}
-                >
-                  {stage}
-                </span>
-              ))}
-            </div>
-
-            <div className="pt-2">
-              <Link
-                href="/signup"
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-berry to-berry-dark px-7 py-3 text-sm font-semibold text-white shadow-soft transition-transform duration-200 hover:-translate-y-0.5"
-              >
-                Explore NutriTech
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
       {/* Closing CTA Banner */}
-      <section className="mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20 pt-2 sm:pt-4">
+      <section className="mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <Reveal>
           <div className="relative overflow-hidden rounded-[1.75rem] sm:rounded-[2.25rem] border border-berry-border bg-gradient-to-br from-berry-soft via-surface to-lavender-soft p-7 sm:p-12 lg:p-14 text-center shadow-soft space-y-5 animate-gradient-flow">
             <div className="inline-flex items-center gap-2 rounded-full bg-surface/90 border border-berry-border px-4 py-1.5 text-xs font-semibold text-berry-dark shadow-xs">
