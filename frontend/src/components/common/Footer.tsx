@@ -29,7 +29,7 @@ const FOOTER_COLUMNS = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-cream-soft/60 mt-auto">
+    <footer className="border-t border-line bg-gradient-to-b from-cream-soft/75 to-berry-soft/60 mt-auto">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
           <div className="md:col-span-5 space-y-4">
@@ -48,7 +48,7 @@ export function Footer() {
           <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
             {FOOTER_COLUMNS.map((col) => (
               <div key={col.title}>
-                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-soft mb-3.5">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-berry-dark mb-3.5">
                   {col.title}
                 </h3>
                 <ul className="space-y-2.5">
@@ -56,7 +56,7 @@ export function Footer() {
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        className="text-sm text-ink-muted hover:text-ink transition-colors"
+                        className="text-sm text-ink-muted hover:text-berry-dark transition-colors"
                       >
                         {item.label}
                       </Link>
@@ -68,8 +68,8 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-soft">
-          <p>&copy; 2026 WellHer. Built thoughtfully for women&apos;s wellness.</p>
+        <div className="mt-10 pt-6 border-t border-line-strong/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-soft">
+          <p>&copy; 2026 WellHer &middot; Healthy You, Happier You ♡</p>
           <p>Privacy-first &middot; Modular architecture</p>
         </div>
       </div>

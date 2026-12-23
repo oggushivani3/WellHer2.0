@@ -1,45 +1,62 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Core warm cream & neutral surfaces */
-  --color-cream: #fffbf7;
-  --color-cream-soft: #f8f1e9;
+  /* Sample-inspired blush petal & rosy cream surfaces */
+  --color-cream: #fdf5f9;
+  --color-cream-soft: #f9ebf3;
   --color-surface: #ffffff;
-  --color-surface-muted: #fcf8f3;
-  --color-line: #ede3d8;
-  --color-line-strong: #dfd2c4;
+  --color-surface-muted: #fcf3f8;
+  --color-line: #f0dde8;
+  --color-line-strong: #e4c6d9;
 
-  /* Warm readable ink */
-  --color-ink: #2c2a29;
-  --color-ink-muted: #665f59;
-  --color-ink-soft: #8f867f;
+  /* Rich berry-plum ink (from reference "Nutrition" heading) */
+  --color-ink: #32123b;
+  --color-ink-muted: #6c526e;
+  --color-ink-soft: #977e98;
 
-  /* NutriTech — Soft Sage Green */
-  --color-sage: #4f7a5e;
-  --color-sage-dark: #3b6048;
-  --color-sage-soft: #ebf4ed;
-  --color-sage-border: #cae0cf;
+  /* Primary Berry-Rose accent (active pill & primary buttons) */
+  --color-berry: #c45c92;
+  --color-berry-dark: #a24174;
+  --color-berry-soft: #fcebf4;
+  --color-berry-border: #f0c4da;
 
-  /* FemTech — Blush Pink */
-  --color-blush: #b86578;
-  --color-blush-dark: #934a5b;
-  --color-blush-soft: #fcedf0;
-  --color-blush-border: #efd0d7;
+  /* NutriTech — Fresh Botanical Mint-Emerald (from 78% goal ring) */
+  --color-sage: #45a379;
+  --color-sage-dark: #2f815d;
+  --color-sage-soft: #e7f7ef;
+  --color-sage-border: #bde6d2;
 
-  /* Mental Wellbeing — Gentle Peach */
-  --color-peach: #c07852;
-  --color-peach-dark: #9a5b3b;
-  --color-peach-soft: #fdf1e8;
-  --color-peach-border: #f1d4c0;
+  /* FemTech — Blush Orchid Rose */
+  --color-blush: #c45c92;
+  --color-blush-dark: #9f3e70;
+  --color-blush-soft: #fcecf4;
+  --color-blush-border: #f1c4da;
+
+  /* Mental Wellbeing — Gentle Peach-Apricot */
+  --color-peach: #e08362;
+  --color-peach-dark: #b65f42;
+  --color-peach-soft: #fef1eb;
+  --color-peach-border: #f6d3c4;
+
+  /* Soft Lavender (from weekly bar chart) */
+  --color-lavender: #b794e0;
+  --color-lavender-dark: #8c64bd;
+  --color-lavender-soft: #f2ecfb;
+  --color-lavender-border: #dfd0f4;
+
+  /* Hydration Sky Blue (from water intake glasses) */
+  --color-sky: #5692d9;
+  --color-sky-soft: #ebf4fd;
+  --color-sky-border: #c5dcf6;
 
   /* Typography */
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: var(--font-fraunces), Georgia, Cambria, serif;
 
-  /* Soft wellness shadows */
-  --shadow-soft: 0 10px 30px -14px rgba(44, 42, 41, 0.1);
-  --shadow-card: 0 4px 20px -10px rgba(44, 42, 41, 0.08);
-  --shadow-hover: 0 16px 36px -16px rgba(44, 42, 41, 0.14);
+  /* Dreamy rose-tinted soft shadows */
+  --shadow-soft: 0 12px 34px -14px rgba(130, 48, 98, 0.16);
+  --shadow-card: 0 6px 24px -12px rgba(130, 48, 98, 0.12);
+  --shadow-hover: 0 20px 42px -16px rgba(130, 48, 98, 0.22);
 }
 
 html {
@@ -47,7 +64,11 @@ html {
 }
 
 body {
-  background-color: var(--color-cream);
+  background:
+    radial-gradient(circle at 8% 4%, rgba(252, 224, 239, 0.72) 0%, transparent 38%),
+    radial-gradient(circle at 92% 12%, rgba(235, 221, 250, 0.6) 0%, transparent 36%),
+    radial-gradient(circle at 50% 96%, rgba(254, 234, 226, 0.55) 0%, transparent 40%),
+    var(--color-cream);
   color: var(--color-ink);
   font-family: var(--font-sans);
   overflow-x: hidden;
@@ -55,4 +76,148 @@ body {
 
 .font-display {
   font-family: var(--font-display);
+}
+
+/* Smooth animated micro-interactions */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes floatDelayed {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(1deg);
+  }
+}
+
+@keyframes fadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes growBar {
+  0% {
+    transform: scaleY(0.08);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes shimmerMove {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes pulseRing {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: floatDelayed 6.5s ease-in-out 0.8s infinite;
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-up-delay-1 {
+  animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.animate-fade-up-delay-2 {
+  animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+
+.animate-gradient-flow {
+  background-size: 200% 200%;
+  animation: shimmerMove 8s ease infinite;
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 3.6s ease-in-out infinite;
+}
+
+.animate-bar-rise {
+  transform-origin: bottom;
+  animation: growBar 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.card-lift {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-hover);
+}
+
+/* Smooth reveal helper */
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float-delayed,
+  .animate-fade-up,
+  .animate-fade-up-delay-1,
+  .animate-fade-up-delay-2,
+  .animate-gradient-flow,
+  .animate-pulse-ring,
+  .animate-bar-rise {
+    animation: none !important;
+  }
+
+  .reveal-hidden {
+    opacity: 1;
+    transform: none;
+  }
+
+  .card-lift:hover {
+    transform: none;
+  }
 }
