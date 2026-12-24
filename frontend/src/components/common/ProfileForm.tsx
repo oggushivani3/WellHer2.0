@@ -167,7 +167,7 @@ export function ProfileForm({ initialProfile }: ProfileFormProps) {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-2xl border border-line-strong bg-cream/60 px-4 py-3 text-base sm:text-sm text-ink focus:border-berry focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sage/20"
+              className="w-full rounded-2xl border border-line-strong bg-cream/60 px-4 py-3 text-sm text-ink focus:border-sage focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sage/20"
             />
           </div>
 
@@ -217,7 +217,7 @@ export function ProfileForm({ initialProfile }: ProfileFormProps) {
               value={dateOfBirth}
               max={new Date().toISOString().slice(0, 10)}
               onChange={(e) => setDateOfBirth(e.target.value)}
-              className="w-full rounded-2xl border border-line-strong bg-cream/60 px-4 py-3 text-base sm:text-sm text-ink focus:border-berry focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sage/20"
+              className="w-full rounded-2xl border border-line-strong bg-cream/60 px-4 py-3 text-sm text-ink focus:border-sage focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sage/20"
             />
           </div>
 
@@ -232,7 +232,7 @@ export function ProfileForm({ initialProfile }: ProfileFormProps) {
               id="profile-timezone"
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
-              className="w-full rounded-2xl border border-line-strong bg-cream/60 px-4 py-3 text-base sm:text-sm text-ink focus:border-berry focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sage/20"
+              className="w-full rounded-2xl border border-line-strong bg-cream/60 px-4 py-3 text-sm text-ink focus:border-sage focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sage/20"
             >
               {COMMON_TIMEZONES.map((tz) => (
                 <option key={tz} value={tz}>
@@ -258,7 +258,7 @@ export function ProfileForm({ initialProfile }: ProfileFormProps) {
               onChange={(e) =>
                 setUnits(e.target.value as "metric" | "imperial")
               }
-              className="w-full rounded-2xl border border-line-strong bg-cream/60 px-4 py-3 text-base sm:text-sm text-ink focus:border-berry focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sage/20"
+              className="w-full rounded-2xl border border-line-strong bg-cream/60 px-4 py-3 text-sm text-ink focus:border-sage focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sage/20"
             >
               <option value="metric">Metric (g, ml, kcal)</option>
               <option value="imperial">Imperial (oz, cups, kcal)</option>

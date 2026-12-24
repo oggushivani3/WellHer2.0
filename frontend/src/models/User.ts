@@ -5,7 +5,6 @@ export interface IUser {
   preferredName: string;
   email: string;
   passwordHash: string;
-  emailVerifiedAt: Date | null;
   dateOfBirth: Date | null;
   timezone: string;
   preferences: {
@@ -55,10 +54,6 @@ const userSchema = new Schema<IUser>(
       type: String,
       required: [true, "Password hash is required"],
       select: false,
-    },
-    emailVerifiedAt: {
-      type: Date,
-      default: null,
     },
     dateOfBirth: {
       type: Date,
