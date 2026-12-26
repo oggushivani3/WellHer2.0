@@ -6,7 +6,6 @@ const PROTECTED_PREFIXES = [
   "/complete-profile",
   "/nutritech",
   "/femtech",
-  "/mentalwellbeing",
 ];
 
 /**
@@ -45,6 +44,5 @@ export const config = {
     "/complete-profile/:path*",
     "/nutritech/:path*",
     "/femtech/:path*",
-    "/mentalwellbeing/:path*",
   ],
 };

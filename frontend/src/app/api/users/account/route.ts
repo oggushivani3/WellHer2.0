@@ -1,7 +1,6 @@
 import { requireAuthSession } from "@/lib/auth-session";
 import { jsonError, jsonSuccess } from "@/lib/api-response";
 import { connectToDatabase } from "@/lib/mongodb";
-import EmailVerificationToken from "@/models/EmailVerificationToken";
 import PasswordResetToken from "@/models/PasswordResetToken";
 import User from "@/models/User";
 
@@ -20,7 +19,6 @@ export async function DELETE() {
   try {
     await connectToDatabase();
 
-    await EmailVerificationToken.deleteMany({ userId: authResult.userId });
     await PasswordResetToken.deleteMany({ userId: authResult.userId });
     const deleted = await User.findByIdAndDelete(authResult.userId);
 
