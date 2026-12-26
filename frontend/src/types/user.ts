@@ -26,3 +26,19 @@ export interface UserProfile {
   createdAt: string;
   updatedAt: string;
 }
+
+/** Safe server-serialized summary passed to the Dashboard view. */
+export interface DashboardUserSummary {
+  displayName: string;
+  email: string;
+  emailVerifiedAt: string | null;
+  hasPreferredName: boolean;
+  hasDateOfBirth: boolean;
+  timezone: string;
+  units: "metric" | "imperial";
+  emailUpdates: boolean;
+  healthDataConsent: boolean;
+  aiAssistantConsent: boolean;
+  profileCompleted: boolean;
+  createdAt: string;
+}
