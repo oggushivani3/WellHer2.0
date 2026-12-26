@@ -24,14 +24,20 @@ import {
   formatShortDate,
   getGreetingForTimezone,
 } from "@/lib/date-utils";
+import {
+  BotanicalBranchAccent,
+  ClayLotusEmblem,
+} from "@/components/common/BotanicalIllustrations";
 
 interface DashboardViewProps {
   user: DashboardUserSummary;
+  isPreview?: boolean;
 }
 
 const DASHBOARD_NAV = [
   { label: "Overview", href: "/dashboard", active: true },
   { label: "Profile & Privacy", href: "/complete-profile", active: false },
+  { label: "NutriHer (12 Features)", href: "/nutriher", active: false },
   { label: "NutriTech", href: "/nutritech", active: false },
   { label: "FemTech", href: "/femtech", active: false },
   { label: "Mental Wellbeing", href: "/mentalwellbeing", active: false },
@@ -41,13 +47,13 @@ const MODULE_CARDS = [
   {
     name: "NutriTech",
     badge: "Nutrition & meal care",
-    statusLabel: "Active build · Phase 7 next",
+    statusLabel: "Live · Food Diary & Tracker",
     description:
       "Your gentle space for daily food logging, hydration tracking, life-stage nutrition guidance, meal planning, and AI-assisted swaps.",
     href: "/nutritech",
-    image: "/images/module-nutritech.jpg",
+    image: "/images/module-nutritech-cover.jpg",
     imageAlt:
-      "Homemade idlis with sambar, coconut chutney, fresh berries, and mint water",
+      "Illustrated woman mindfully enjoying a healthy meal surrounded by fresh fruits, leafy greens, oats, almonds, and wellness ideas",
     tags: ["Food diary", "Water tracker", "Life-stage care", "Meal planner"],
     icon: Salad,
     badgeTone: "bg-sage-soft text-sage-dark border-sage-border",
@@ -79,7 +85,7 @@ const MODULE_CARDS = [
   {
     name: "Mental Wellbeing",
     badge: "Calm & emotional support",
-    statusLabel: "Independent module · Team 3",
+    statusLabel: "Live module · Team 3",
     description:
       "A supportive space for emotional wellbeing, rest, and mindfulness—developed independently with your unified WellHer account.",
     href: "/mentalwellbeing",
@@ -97,7 +103,7 @@ const MODULE_CARDS = [
   },
 ];
 
-export function DashboardView({ user }: DashboardViewProps) {
+export function DashboardView({ user, isPreview = false }: DashboardViewProps) {
   const now = new Date();
   const greeting = getGreetingForTimezone(user.timezone, now);
   const todayLabel = formatDisplayDate(user.timezone, now);
@@ -149,9 +155,9 @@ export function DashboardView({ user }: DashboardViewProps) {
       name: "NutriTech",
       icon: Salad,
       iconTone: "bg-sage-soft text-sage-dark border-sage-border",
-      status: "Ready for Phase 7",
+      status: "Live",
       message:
-        "No meals or water logged yet. Your real daily food diary, nutrient totals, and logging streaks will appear here once Phase 7 is built.",
+        "Log daily meals, custom foods, water intake, and personal nutrition targets directly to MongoDB.",
       href: "/nutritech",
       linkLabel: "Open NutriTech",
     },
@@ -169,72 +175,100 @@ export function DashboardView({ user }: DashboardViewProps) {
       name: "Mental Wellbeing",
       icon: SmilePlus,
       iconTone: "bg-peach-soft text-peach-dark border-peach-border",
-      status: "Awaiting module link",
+      status: "Live",
       message:
-        "Maintained independently by Developer 3. Check-in summaries will appear here once the Mental Wellbeing module is connected.",
+        "Merged from Developer 3 — explore mood check-ins, journal, sleep, stress, practices, and the 3D Life-Stage Brain guide.",
       href: "/mentalwellbeing",
-      linkLabel: "View space",
+      linkLabel: "Open module",
     },
   ];
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 sm:space-y-10">
-      {/* Personalized Welcome Hero */}
-      <section className="relative overflow-hidden rounded-[2rem] border border-berry-border/80 bg-gradient-to-br from-berry-soft via-surface to-lavender-soft/80 p-6 sm:p-9 lg:p-10 shadow-soft animate-fade-up">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-berry/10 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 left-12 h-56 w-56 rounded-full bg-lavender/15 blur-3xl"
-        />
+      {isPreview && (
+        <div className="rounded-3xl border border-berry-border bg-berry-soft/80 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-ink">
+          <p className="leading-relaxed">
+            <span className="font-semibold text-berry-dark">Preview mode:</span>{" "}
+            Viewing the dashboard layout without signing in. Sign in to load your
+            real profile, verification status, and saved logs.
+          </p>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/login?callbackUrl=/dashboard"
+              className="inline-flex items-center justify-center min-h-[38px] rounded-full bg-berry px-4 text-xs font-semibold text-white hover:bg-berry-dark transition-colors"
+            >
+              Log in
+            </Link>
+            <Link
+              href="/signup"
+              className="inline-flex items-center justify-center min-h-[38px] rounded-full border border-line-strong bg-surface px-4 text-xs font-semibold text-ink hover:bg-cream-soft transition-colors"
+            >
+              Sign up
+            </Link>
+          </div>
+        </div>
+      )}
 
-        <div className="relative flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      {/* Personalized Botanical Bloom Welcome Hero */}
+      <section className="relative overflow-hidden rounded-[2.25rem] border border-[#f9a8d4]/60 bg-gradient-to-br from-[#d1fae5]/70 via-[#fff9f5] to-[#e9d5ff]/65 p-6 sm:p-9 lg:p-10 shadow-soft animate-fade-up">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-[#fce7f3]/80 blur-3xl animate-pulse-ring"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 left-12 h-56 w-56 rounded-full bg-[#d1fae5]/75 blur-3xl animate-float-slow"
+        />
+        <BotanicalBranchAccent className="pointer-events-none absolute -bottom-3 right-4 w-32 h-32 opacity-70 animate-botanical-sway hidden md:block" />
+
+        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3.5 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-surface/90 border border-line-strong px-3.5 py-1 text-xs font-medium text-ink-muted shadow-xs">
-                <CalendarDays className="h-3.5 w-3.5 text-berry" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-[#a7f3d0] px-3.5 py-1 text-xs font-medium text-[#347d69] shadow-xs">
+                <CalendarDays className="h-3.5 w-3.5" />
                 {todayLabel}
               </span>
               {user.emailVerifiedAt ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-soft border border-sage-border px-3 py-1 text-xs font-semibold text-sage-dark">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#d1fae5] border border-[#a7f3d0] px-3 py-1 text-xs font-semibold text-[#266151]">
                   <MailCheck className="h-3.5 w-3.5" />
                   Email verified
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-peach-soft border border-peach-border px-3 py-1 text-xs font-semibold text-peach-dark">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffd6c2]/80 border border-[#f9bfa3] px-3 py-1 text-xs font-semibold text-[#b65f3d]">
                   <MailWarning className="h-3.5 w-3.5" />
                   Verification pending
                 </span>
               )}
             </div>
 
-            <div className="space-y-1.5">
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold tracking-tight text-ink leading-tight">
-                {greeting}, {user.displayName}
-              </h1>
-              <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
-                Welcome to your private WellHer home. Everything shown below is
-                loaded directly from your real account—no placeholder health
-                scores or guessed numbers.
-              </p>
+            <div className="space-y-1.5 flex items-start gap-3">
+              <ClayLotusEmblem className="hidden sm:block w-14 h-14 shrink-0 animate-gentle-bounce" />
+              <div className="space-y-1">
+                <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight text-[#56345f] leading-tight">
+                  {greeting}, {user.displayName}
+                </h1>
+                <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
+                  Welcome to your Botanical Bloom WellHer home. Everything below
+                  comes directly from your real account—or explore all 12
+                  features inside NutriHer!
+                </p>
+              </div>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
             <Link
-              href="/nutritech"
-              className="inline-flex items-center justify-center gap-2 min-h-[46px] rounded-full bg-gradient-to-r from-berry to-berry-dark px-6 py-2.5 text-sm font-semibold text-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:opacity-95"
+              href="/nutriher"
+              className="inline-flex items-center justify-center gap-2 min-h-[46px] rounded-full bg-[#347d69] hover:bg-[#266151] px-6 py-2.5 text-sm font-semibold text-white shadow-card transition-all duration-200 hover:-translate-y-0.5"
             >
-              Open NutriTech
+              Explore NutriHer (12)
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/complete-profile"
-              className="inline-flex items-center justify-center gap-2 min-h-[46px] rounded-full border border-line-strong bg-surface/95 px-6 py-2.5 text-sm font-semibold text-ink hover:bg-berry-soft transition-colors"
+              className="inline-flex items-center justify-center gap-2 min-h-[46px] rounded-full border border-[#f9a8d4] bg-white/95 px-6 py-2.5 text-sm font-semibold text-[#56345f] hover:bg-[#fce7f3] transition-colors"
             >
-              <Settings2 className="h-4 w-4 text-berry-dark" />
+              <Settings2 className="h-4 w-4 text-[#347d69]" />
               Edit profile
             </Link>
           </div>

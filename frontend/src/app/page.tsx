@@ -21,9 +21,9 @@ const MODULES = [
     description:
       "Log daily meals, track macros and water intake, explore life-stage nutrition guidance, plan budget-friendly meals, and get AI-assisted ideas tailored to you.",
     href: "/nutritech",
-    image: "/images/module-nutritech.jpg",
+    image: "/images/module-nutritech-cover.jpg",
     imageAlt:
-      "Fresh homemade idlis with sambar, coconut chutney, berries, and mint water",
+      "Illustrated woman mindfully enjoying a healthy meal surrounded by fresh fruits, leafy greens, oats, almonds, and wellness ideas",
     highlights: [
       "Daily food diary & hydration tracker",
       "Life-stage & trimester-aware guidance",
