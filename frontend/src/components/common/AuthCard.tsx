@@ -20,7 +20,7 @@ export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
         className="pointer-events-none absolute bottom-0 right-10 h-72 w-72 rounded-full bg-blush-soft/75 blur-3xl"
       />
 
-      <div className="relative w-full max-w-md rounded-[2rem] border border-line bg-surface p-7 sm:p-9 shadow-soft space-y-6">
+      <div className="relative w-full max-w-md rounded-[1.75rem] sm:rounded-[2rem] border border-line bg-surface p-5 sm:p-8 lg:p-9 shadow-soft space-y-6">
         <div className="text-center space-y-3">
           <div className="flex justify-center">
             <BrandLogo size="sm" />

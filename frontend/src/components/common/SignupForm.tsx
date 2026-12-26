@@ -4,6 +4,7 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { WelcomeModal } from "./WelcomeModal";
 
 export function SignupForm() {
   const router = useRouter();
@@ -15,6 +16,12 @@ export function SignupForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
+  const [welcomeName, setWelcomeName] = useState("");
+  const [welcomeEmail, setWelcomeEmail] = useState("");
+  const [emailSent, setEmailSent] = useState(false);
+  const [emailConfigured, setEmailConfigured] = useState(false);
+  const [autoSignedIn, setAutoSignedIn] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -48,6 +55,12 @@ export function SignupForm() {
       const result = (await response.json()) as {
         success: boolean;
         message?: string;
+        data?: {
+          name?: string;
+          email?: string;
+          emailVerificationSent?: boolean;
+          emailDeliveryConfigured?: boolean;
+        };
       };
 
       if (!response.ok || !result.success) {
@@ -56,7 +69,7 @@ export function SignupForm() {
         return;
       }
 
-      // Sign the user in automatically and direct them to profile completion.
+      // Sign the user in automatically behind the scenes, then show the personalized welcome popup.
       const signInResult = await signIn("credentials", {
         email,
         password,
@@ -64,21 +77,48 @@ export function SignupForm() {
         redirect: false,
       });
 
-      if (signInResult?.error) {
-        router.push("/login?registered=1");
-        return;
-      }
-
-      router.push("/complete-profile");
-      router.refresh();
+      setWelcomeName(result.data?.name?.trim() || name.trim());
+      setWelcomeEmail(result.data?.email?.trim() || email.trim());
+      setEmailSent(Boolean(result.data?.emailVerificationSent));
+      setEmailConfigured(Boolean(result.data?.emailDeliveryConfigured));
+      setAutoSignedIn(!signInResult?.error);
+      setSubmitting(false);
+      setWelcomeOpen(true);
     } catch {
       setError("Network error. Please check your connection and try again.");
       setSubmitting(false);
     }
   };
 
+  const handleWelcomeContinue = () => {
+    setWelcomeOpen(false);
+    if (autoSignedIn) {
+      router.push("/complete-profile");
+    } else {
+      router.push("/login?registered=1");
+    }
+    router.refresh();
+  };
+
+  const handleWelcomeHome = () => {
+    setWelcomeOpen(false);
+    router.push("/");
+    router.refresh();
+  };
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <>
+      <WelcomeModal
+        open={welcomeOpen}
+        userName={welcomeName}
+        userEmail={welcomeEmail}
+        emailVerificationSent={emailSent}
+        emailDeliveryConfigured={emailConfigured}
+        autoSignedIn={autoSignedIn}
+        onContinue={handleWelcomeContinue}
+        onSecondary={handleWelcomeHome}
+      />
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {error && (
         <div
           role="alert"
@@ -103,7 +143,7 @@ export function SignupForm() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="e.g. Ananya Sharma"
-          className="w-full rounded-2xl border border-line-strong bg-cream/60 px-4 py-3 text-sm text-ink placeholder:text-ink-soft focus:border-sage focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sage/20"
+          className="w-full rounded-2xl border border-line-strong bg-cream/60 px-4 py-3 text-base sm:text-sm text-ink placeholder:text-ink-soft focus:border-sage focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sage/20"
         />
       </div>
 
@@ -122,7 +162,7 @@ export function SignupForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
-          className="w-full rounded-2xl border border-line-strong bg-cream/60 px-4 py-3 text-sm text-ink placeholder:text-ink-soft focus:border-sage focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sage/20"
+          className="w-full rounded-2xl border border-line-strong bg-cream/60 px-4 py-3 text-base sm:text-sm text-ink placeholder:text-ink-soft focus:border-sage focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sage/20"
         />
       </div>
 
@@ -142,7 +182,7 @@ export function SignupForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="8+ chars, upper, lower, number, symbol"
-            className="w-full rounded-2xl border border-line-strong bg-cream/60 px-4 py-3 pr-11 text-sm text-ink placeholder:text-ink-soft focus:border-sage focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sage/20"
+            className="w-full rounded-2xl border border-line-strong bg-cream/60 px-4 py-3 pr-11 text-base sm:text-sm text-ink placeholder:text-ink-soft focus:border-sage focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sage/20"
           />
           <button
             type="button"
@@ -178,7 +218,7 @@ export function SignupForm() {
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           placeholder="Re-enter your password"
-          className="w-full rounded-2xl border border-line-strong bg-cream/60 px-4 py-3 text-sm text-ink placeholder:text-ink-soft focus:border-sage focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sage/20"
+          className="w-full rounded-2xl border border-line-strong bg-cream/60 px-4 py-3 text-base sm:text-sm text-ink placeholder:text-ink-soft focus:border-sage focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sage/20"
         />
       </div>
 
@@ -203,6 +243,7 @@ export function SignupForm() {
         {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
         {submitting ? "Creating account..." : "Create free account"}
       </button>
-    </form>
+      </form>
+    </>
   );
 }
