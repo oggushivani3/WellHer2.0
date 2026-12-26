@@ -156,6 +156,7 @@ export function summarizeMoodPatterns(
     neutral: 0,
     sad: 0,
     stressed: 0,
+    overwhelmed: 0,
     anxious: 0,
   };
 
@@ -225,6 +226,10 @@ export function serializeCheckIn(doc: {
   mood: MoodCheckInRecord["mood"];
   stressLevel: number;
   energyLevel: number;
+  mentalDemand?: MoodCheckInRecord["mentalDemand"];
+  energyLabel?: MoodCheckInRecord["energyLabel"];
+  sleepQualityLabel?: MoodCheckInRecord["sleepQualityLabel"];
+  selectedActivities?: string[];
   tags?: string[];
   notes?: string;
   createdAt: Date;
@@ -237,6 +242,12 @@ export function serializeCheckIn(doc: {
     mood: doc.mood,
     stressLevel: doc.stressLevel,
     energyLevel: doc.energyLevel,
+    mentalDemand: doc.mentalDemand ?? null,
+    energyLabel: doc.energyLabel ?? null,
+    sleepQualityLabel: doc.sleepQualityLabel ?? null,
+    selectedActivities: Array.isArray(doc.selectedActivities)
+      ? doc.selectedActivities
+      : [],
     tags: Array.isArray(doc.tags) ? doc.tags : [],
     notes: doc.notes ?? "",
     createdAt: new Date(doc.createdAt).toISOString(),

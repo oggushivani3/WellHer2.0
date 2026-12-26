@@ -75,6 +75,22 @@ export async function PATCH(request: Request, context: RouteContext) {
     if (parsed.data.energyLevel !== undefined) {
       updateFields.energyLevel = parsed.data.energyLevel;
     }
+    if (parsed.data.mentalDemand !== undefined) {
+      updateFields.mentalDemand = parsed.data.mentalDemand;
+    }
+    if (parsed.data.energyLabel !== undefined) {
+      updateFields.energyLabel = parsed.data.energyLabel;
+    }
+    if (parsed.data.sleepQualityLabel !== undefined) {
+      updateFields.sleepQualityLabel = parsed.data.sleepQualityLabel;
+    }
+    if (parsed.data.selectedActivities !== undefined) {
+      updateFields.selectedActivities = Array.from(
+        new Set(
+          parsed.data.selectedActivities.map((act) => act.trim()).filter(Boolean)
+        )
+      );
+    }
     if (parsed.data.notes !== undefined) updateFields.notes = parsed.data.notes;
     if (parsed.data.tags !== undefined) {
       updateFields.tags = Array.from(

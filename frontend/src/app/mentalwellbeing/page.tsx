@@ -30,6 +30,7 @@ import MentalWellbeingStress from "@/models/mentalWellbeingStress";
 import User from "@/models/User";
 import { WellbeingHero } from "@/components/mentalwellbeing/WellbeingHero";
 import { DashboardFeatureCards } from "@/components/mentalwellbeing/DashboardFeatureCards";
+import { LifeStageCards } from "@/components/mentalwellbeing/life-stage/LifeStageCards";
 import { SafetyBanner } from "@/components/mentalwellbeing/SafetyBanner";
 import type { MentalWellbeingOverview } from "@/types/mentalWellbeing";
 
@@ -174,6 +175,8 @@ async function DashboardContent() {
       <WellbeingHero userName={overview.userName || undefined} />
 
       <DashboardFeatureCards overview={overview} />
+
+      <LifeStageCards />
 
       {/* Subtle status row when local database is not configured yet */}
       {!overview.dbConfigured && (

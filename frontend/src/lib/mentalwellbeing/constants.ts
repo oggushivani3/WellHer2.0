@@ -75,6 +75,7 @@ export const MOOD_SCORE_MAP: Record<MoodType, number> = {
   neutral: 3,
   sad: 2,
   stressed: 1.5,
+  overwhelmed: 1.5,
   anxious: 1,
 };
 

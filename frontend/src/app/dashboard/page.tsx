@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { auth } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -14,19 +13,36 @@ export const metadata: Metadata = {
     "Your personal WellHer hub for NutriTech, FemTech, Mental Wellbeing, and account settings.",
 };
 
+function getPreviewSummary(): DashboardUserSummary {
+  return {
+    displayName: "Guest",
+    email: "Sign in to connect your account",
+    emailVerifiedAt: null,
+    hasPreferredName: false,
+    hasDateOfBirth: false,
+    timezone: "Asia/Kolkata",
+    units: "metric",
+    emailUpdates: false,
+    healthDataConsent: false,
+    aiAssistantConsent: false,
+    profileCompleted: false,
+    createdAt: new Date().toISOString(),
+  };
+}
+
 async function DashboardContent() {
   const session = await auth();
   const userId = session?.user?.id;
 
   if (!userId) {
-    redirect("/login?callbackUrl=/dashboard");
+    return <DashboardView user={getPreviewSummary()} isPreview />;
   }
 
   await connectToDatabase();
   const userDoc = await User.findById(userId).select("-passwordHash").lean();
 
   if (!userDoc) {
-    redirect("/login?callbackUrl=/dashboard");
+    return <DashboardView user={getPreviewSummary()} isPreview />;
   }
 
   const userSummary: DashboardUserSummary = {

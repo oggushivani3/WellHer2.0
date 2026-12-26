@@ -11,16 +11,29 @@ export const moodTypeSchema = z.enum([
   "neutral",
   "sad",
   "stressed",
+  "overwhelmed",
   "anxious",
 ]);
+
+export const mentalDemandSchema = z.enum(["light", "moderate", "very-demanding"]);
+export const energyLabelSchema = z.enum(["high", "balanced", "low"]);
+export const sleepQualityLabelSchema = z.enum(["well", "average", "poorly"]);
 
 export const stressLevelSchema = z.enum(["low", "moderate", "high"]);
 
 export const checkInSchema = z.object({
   dateKey: dateKeySchema.optional(),
   mood: moodTypeSchema,
-  stressLevel: z.number().int().min(1).max(5),
-  energyLevel: z.number().int().min(1).max(5),
+  stressLevel: z.number().int().min(1).max(5).optional().default(3),
+  energyLevel: z.number().int().min(1).max(5).optional().default(3),
+  mentalDemand: mentalDemandSchema.nullable().optional(),
+  energyLabel: energyLabelSchema.nullable().optional(),
+  sleepQualityLabel: sleepQualityLabelSchema.nullable().optional(),
+  selectedActivities: z
+    .array(z.string().trim().min(1).max(60))
+    .max(10)
+    .optional()
+    .default([]),
   tags: z.array(z.string().trim().min(1).max(30)).max(8).optional().default([]),
   notes: z.string().trim().max(1000).optional().default(""),
 });

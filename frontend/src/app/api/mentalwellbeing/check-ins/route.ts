@@ -109,6 +109,11 @@ export async function POST(request: Request) {
     const uniqueTags = Array.from(
       new Set(parsed.data.tags.map((tag) => tag.trim()).filter(Boolean))
     );
+    const uniqueActivities = Array.from(
+      new Set(
+        parsed.data.selectedActivities.map((act) => act.trim()).filter(Boolean)
+      )
+    );
 
     const existing = await MentalWellbeingCheckIn.findOne({
       userId: userObjectId,
@@ -122,6 +127,10 @@ export async function POST(request: Request) {
           mood: parsed.data.mood,
           stressLevel: parsed.data.stressLevel,
           energyLevel: parsed.data.energyLevel,
+          mentalDemand: parsed.data.mentalDemand ?? null,
+          energyLabel: parsed.data.energyLabel ?? null,
+          sleepQualityLabel: parsed.data.sleepQualityLabel ?? null,
+          selectedActivities: uniqueActivities,
           tags: uniqueTags,
           notes: parsed.data.notes,
         },

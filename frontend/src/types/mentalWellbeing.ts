@@ -4,7 +4,12 @@ export type MoodType =
   | "neutral"
   | "sad"
   | "stressed"
+  | "overwhelmed"
   | "anxious";
+
+export type MentalDemandLevel = "light" | "moderate" | "very-demanding";
+export type EnergyLabelLevel = "high" | "balanced" | "low";
+export type SleepQualityLabel = "well" | "average" | "poorly";
 
 export type StressLevel = "low" | "moderate" | "high";
 
@@ -23,6 +28,10 @@ export interface MoodCheckInRecord {
   mood: MoodType;
   stressLevel: number; // 1–5
   energyLevel: number; // 1–5
+  mentalDemand?: MentalDemandLevel | null;
+  energyLabel?: EnergyLabelLevel | null;
+  sleepQualityLabel?: SleepQualityLabel | null;
+  selectedActivities?: string[];
   tags: string[];
   notes: string;
   createdAt: string;

@@ -1,5 +1,10 @@
 import mongoose, { Schema, type HydratedDocument, type Model } from "mongoose";
-import type { MoodType } from "@/types/mentalWellbeing";
+import type {
+  EnergyLabelLevel,
+  MentalDemandLevel,
+  MoodType,
+  SleepQualityLabel,
+} from "@/types/mentalWellbeing";
 
 export interface IMentalWellbeingCheckIn {
   userId: mongoose.Types.ObjectId;
@@ -7,6 +12,10 @@ export interface IMentalWellbeingCheckIn {
   mood: MoodType;
   stressLevel: number; // 1–5
   energyLevel: number; // 1–5
+  mentalDemand: MentalDemandLevel | null;
+  energyLabel: EnergyLabelLevel | null;
+  sleepQualityLabel: SleepQualityLabel | null;
+  selectedActivities: string[];
   tags: string[];
   notes: string;
   createdAt: Date;
@@ -33,7 +42,7 @@ const mentalWellbeingCheckInSchema = new Schema<IMentalWellbeingCheckIn>(
     mood: {
       type: String,
       required: [true, "Mood is required"],
-      enum: ["happy", "calm", "neutral", "sad", "stressed", "anxious"],
+      enum: ["happy", "calm", "neutral", "sad", "stressed", "overwhelmed", "anxious"],
     },
     stressLevel: {
       type: Number,
@@ -46,6 +55,25 @@ const mentalWellbeingCheckInSchema = new Schema<IMentalWellbeingCheckIn>(
       required: [true, "Energy level is required"],
       min: 1,
       max: 5,
+    },
+    mentalDemand: {
+      type: String,
+      enum: ["light", "moderate", "very-demanding"],
+      default: null,
+    },
+    energyLabel: {
+      type: String,
+      enum: ["high", "balanced", "low"],
+      default: null,
+    },
+    sleepQualityLabel: {
+      type: String,
+      enum: ["well", "average", "poorly"],
+      default: null,
+    },
+    selectedActivities: {
+      type: [String],
+      default: [],
     },
     tags: {
       type: [String],

@@ -47,8 +47,14 @@ const SIDEBAR_ITEMS = [
     href: "/mentalwellbeing",
     label: "Mental Wellbeing",
     icon: Brain,
-    exact: false,
+    exact: true,
     accent: true,
+  },
+  {
+    href: "/mentalwellbeing/life-stage",
+    label: "Life-Stage Guide",
+    icon: Sparkles,
+    exact: false,
   },
   {
     href: "#reminders",

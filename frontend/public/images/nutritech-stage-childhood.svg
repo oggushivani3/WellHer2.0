@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Illustrated young girl representing Childhood">
+  <rect width="240" height="240" fill="#FAF1F6"/>
+  <circle cx="120" cy="116" r="88" fill="#F4E6EF" opacity="0.7"/>
+  <!-- Hair back & low pigtails -->
+  <ellipse cx="64" cy="128" rx="22" ry="30" transform="rotate(14 64 128)" fill="#3A2926"/>
+  <ellipse cx="176" cy="128" rx="22" ry="30" transform="rotate(-14 176 128)" fill="#3A2926"/>
+  <!-- Pastel ribbons -->
+  <circle cx="77" cy="108" r="7" fill="#E69BB8"/>
+  <circle cx="163" cy="108" r="7" fill="#E69BB8"/>
+  <!-- Neck & shoulders -->
+  <path d="M52 240 C56 186 80 174 120 174 C160 174 184 186 188 240 Z" fill="#BFD7C4" stroke="#5E7A65" stroke-width="2.2"/>
+  <path d="M98 175 Q120 194 142 175" fill="#F3E5D8" stroke="#5E7A65" stroke-width="1.8"/>
+  <rect x="108" y="148" width="24" height="32" rx="10" fill="#DDA985"/>
+  <!-- Ears -->
+  <circle cx="80" cy="109" r="9" fill="#DDA985"/>
+  <circle cx="160" cy="109" r="9" fill="#DDA985"/>
+  <!-- Face -->
+  <ellipse cx="120" cy="108" rx="40" ry="45" fill="#E2B18E"/>
+  <!-- Soft blush -->
+  <ellipse cx="97" cy="118" rx="8" ry="4.5" fill="#E0948E" opacity="0.45"/>
+  <ellipse cx="143" cy="118" rx="8" ry="4.5" fill="#E0948E" opacity="0.45"/>
+  <!-- Hair top & gentle bangs -->
+  <path d="M77 104 C75 62 96 46 120 46 C144 46 165 62 163 104 C156 88 148 77 137 74 C131 82 119 82 114 73 C102 79 90 83 77 104 Z" fill="#3A2926"/>
+  <!-- Eyes & brows -->
+  <path d="M96 96 Q104 92 111 96" fill="none" stroke="#3A2926" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M129 96 Q136 92 144 96" fill="none" stroke="#3A2926" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="104" cy="108" rx="4.2" ry="4.6" fill="#2B1E1B"/>
+  <ellipse cx="136" cy="108" rx="4.2" ry="4.6" fill="#2B1E1B"/>
+  <circle cx="105.5" cy="106.5" r="1.4" fill="#FFFFFF"/>
+  <circle cx="137.5" cy="106.5" r="1.4" fill="#FFFFFF"/>
+  <!-- Nose & joyful smile -->
+  <path d="M120 112 Q118 119 122 120" fill="none" stroke="#B67E5C" stroke-width="2" stroke-linecap="round"/>
+  <path d="M107 128 Q120 139 133 128" fill="none" stroke="#9D5A4C" stroke-width="2.8" stroke-linecap="round"/>
+  <!-- Tiny flower accent on sweater -->
+  <circle cx="120" cy="206" r="4" fill="#F8D2DF"/>
+  <circle cx="115" cy="206" r="3" fill="#FFFFFF" opacity="0.85"/>
+  <circle cx="125" cy="206" r="3" fill="#FFFFFF" opacity="0.85"/>
+  <circle cx="120" cy="201" r="3" fill="#FFFFFF" opacity="0.85"/>
+  <circle cx="120" cy="211" r="3" fill="#FFFFFF" opacity="0.85"/>
+  <circle cx="120" cy="206" r="2.2" fill="#E8A46C"/>
+</svg>
