@@ -1,16 +1,51 @@
 "use client";
 
 import { useState } from "react";
-import { Droplets, Info, Minus, Plus, Save } from "lucide-react";
+import {
+  CalendarDays,
+  Droplets,
+  FileBarChart2,
+  Info,
+  Minus,
+  Plus,
+  Save,
+} from "lucide-react";
 import type { DailyTrackerBundle, NutritionTargets } from "@/types/nutrition";
 import { safePercentage } from "@/lib/nutritech/calculations";
 import { formatDateKeyLabel } from "@/lib/nutritech/dates";
+import type { WeeklyNutritionReport } from "@/lib/nutriher/weekly-report";
+import {
+  WeeklyReportClient,
+  type CalendarDayCell,
+  type TrackerTab,
+} from "@/components/nutriher/WeeklyReportClient";
 
 interface DailyTrackerClientProps {
   initialBundle: DailyTrackerBundle;
+  report?: WeeklyNutritionReport;
+  calendarDays?: CalendarDayCell[];
+  initialTab?: TrackerTab;
+  isPreview?: boolean;
 }
 
-export function DailyTrackerClient({ initialBundle }: DailyTrackerClientProps) {
+const TRACKER_TABS: ReadonlyArray<{
+  id: TrackerTab;
+  label: string;
+  icon: typeof Droplets;
+}> = [
+  { id: "daily", label: "Daily Tracker", icon: Droplets },
+  { id: "weekly", label: "Weekly", icon: FileBarChart2 },
+  { id: "monthly", label: "Monthly", icon: CalendarDays },
+];
+
+export function DailyTrackerClient({
+  initialBundle,
+  report,
+  calendarDays = [],
+  initialTab = "daily",
+  isPreview = false,
+}: DailyTrackerClientProps) {
+  const [activeTab, setActiveTab] = useState<TrackerTab>(initialTab);
   const [summary, setSummary] = useState(initialBundle.summary);
   const [targets, setTargets] = useState<NutritionTargets>(initialBundle.targets);
   const [customWater, setCustomWater] = useState(String(initialBundle.summary.waterMl));
@@ -18,6 +53,16 @@ export function DailyTrackerClient({ initialBundle }: DailyTrackerClientProps) {
   const [savingWater, setSavingWater] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const handleSelectTab = (tab: TrackerTab) => {
+    setActiveTab(tab);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (tab === "daily") url.searchParams.delete("tab");
+      else url.searchParams.set("tab", tab);
+      window.history.replaceState({}, "", url.toString());
+    }
+  };
 
   const waterPct = safePercentage(summary.waterMl, targets.dailyWaterTargetMl);
 
@@ -87,19 +132,53 @@ export function DailyTrackerClient({ initialBundle }: DailyTrackerClientProps) {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-[2rem] border border-line bg-surface p-6 sm:p-8 shadow-card space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-sage-dark">
-          Daily Tracker · {formatDateKeyLabel(summary.date)}
-        </p>
-        <h1 className="font-display text-3xl font-semibold text-ink">
-          Hydration &amp; personal guides
-        </h1>
-        <p className="text-sm text-ink-muted max-w-2xl leading-relaxed">
-          Adjust your gentle daily reference guides anytime. These are flexible
-          planning targets, not medical prescriptions.
-        </p>
+      {/* Unified Header + Daily / Weekly / Monthly Switcher */}
+      <section className="rounded-[2rem] border border-sage-border/80 bg-gradient-to-br from-sage-soft/60 via-surface to-lavender-soft/45 p-6 sm:p-8 shadow-card space-y-5">
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-sage-dark">
+            Nutrition Tracker · {formatDateKeyLabel(summary.date)}
+          </p>
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink">
+            Track daily, weekly &amp; monthly
+          </h1>
+          <p className="text-sm text-ink-muted max-w-2xl leading-relaxed">
+            One unified place for your hydration logs, personal nutrition guides,
+            7-day trend charts, downloadable reports, and 30-day calendar.
+          </p>
+        </div>
+
+        {/* Distinct view tabs on top */}
+        <div
+          role="tablist"
+          aria-label="Nutrition Tracker views"
+          className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl border border-line bg-surface/90 p-1.5 shadow-xs"
+        >
+          {TRACKER_TABS.map((tab) => {
+            const Icon = tab.icon;
+            const selected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => handleSelectTab(tab.id)}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                  selected
+                    ? "bg-sage text-white shadow-sm"
+                    : "text-ink-muted hover:bg-sage-soft/60 hover:text-ink"
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
       </section>
 
+      {activeTab === "daily" && (
+        <>
       {message && (
         <p className="text-sm font-medium text-sage-dark bg-sage-soft border border-sage-border rounded-2xl px-4 py-3">
           {message}
@@ -259,13 +338,33 @@ export function DailyTrackerClient({ initialBundle }: DailyTrackerClientProps) {
             <p className="flex items-start gap-2 text-xs text-ink-soft leading-relaxed pt-1">
               <Info className="h-3.5 w-3.5 shrink-0 mt-0.5 text-sage-dark" />
               <span>
-                Life-stage specific guidance (including trimester selection and
-                parent/guardian note for childhood) arrives in Phase 8.
+                Personalize life-stage, trimester, and guardian guidance anytime
+                inside Life-Stage Care.
               </span>
             </p>
           </form>
         </section>
       </div>
+        </>
+      )}
+
+      {activeTab === "weekly" && report && (
+        <WeeklyReportClient
+          report={report}
+          calendarDays={calendarDays}
+          isPreview={isPreview}
+          view="weekly"
+        />
+      )}
+
+      {activeTab === "monthly" && report && (
+        <WeeklyReportClient
+          report={report}
+          calendarDays={calendarDays}
+          isPreview={isPreview}
+          view="monthly"
+        />
+      )}
     </div>
   );
 }

@@ -307,7 +307,7 @@ export function MythVsFactExperience() {
             className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#EDE0DE] bg-[#FFFDFC] px-4 py-1.5 text-xs font-semibold text-[#3D1833] shadow-xs transition-colors hover:bg-[#F7E0E4]"
           >
             <ArrowLeft className="h-3.5 w-3.5 text-[#8F3F5E]" aria-hidden="true" />
-            Back to CyclHer
+            Back to FemTech
           </Link>
           <Link
             href="/femtech/calendar"

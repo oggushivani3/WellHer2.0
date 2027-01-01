@@ -420,7 +420,7 @@ export function SymptomJournalWorkspace() {
             className="inline-flex items-center gap-2 rounded-full border border-[#EDE0DE] bg-[#FFFDFC] px-4 py-2 text-xs font-semibold tracking-wide text-[#3D1833] shadow-xs transition-colors hover:bg-[#F7E6E7]"
           >
             <ArrowLeft className="h-3.5 w-3.5 text-[#8F3F5E]" />
-            Back to CyclHer
+            Back to FemTech
           </Link>
 
           <Link
@@ -984,7 +984,7 @@ export function SymptomJournalWorkspace() {
       {/* Medical Safety Disclaimer */}
       <section className="rounded-2xl border border-[#EDE0DE] bg-[#F5ECEA] p-5 sm:p-6">
         <p className="text-xs leading-6 text-[#3D1833] sm:text-sm">
-          <strong>Remember:</strong> CyclHer is a personal symptom-recording
+          <strong>Remember:</strong> FemTech is a personal symptom-recording
           and educational space—it does not diagnose conditions, identify
           hormonal disorders, or replace professional medical advice. If you
           have persistent or concerning symptoms, please consult a qualified

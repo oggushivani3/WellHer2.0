@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth";
 import { CycleAnimationTheater } from "@/components/femtech/explore/CycleAnimationTheater";
 
 export const metadata: Metadata = {
-  title: "Cycle & Hormone Explorer | CyclHer",
+  title: "Cycle & Hormone Explorer | FemTech",
   description:
     "Watch an interactive, in-page animated lesson explaining the menstrual cycle, follicle growth, ovulation, and hormone signals.",
 };

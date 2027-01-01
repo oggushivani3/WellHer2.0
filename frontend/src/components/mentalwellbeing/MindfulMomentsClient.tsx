@@ -69,7 +69,7 @@ export function MindfulMomentsClient({
     if (!dbConfigured) {
       setToast({
         type: "error",
-        text: "Configure MONGODB_URI in frontend/.env.local to save completed practice history.",
+        text: "Sign in to save completed practice history to your account.",
       });
       return;
     }

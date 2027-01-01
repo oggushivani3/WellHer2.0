@@ -65,7 +65,7 @@ const MODULE_CARDS = [
   {
     name: "FemTech",
     badge: "Reproductive health",
-    statusLabel: "Live module · Team 2",
+    statusLabel: "Live · Cycle & Hormones",
     description:
       "A dedicated space for women's reproductive and cycle-related health tools—kept cleanly isolated while sharing your WellHer login.",
     href: "/femtech",
@@ -84,7 +84,7 @@ const MODULE_CARDS = [
   {
     name: "Mental Wellbeing",
     badge: "Calm & emotional support",
-    statusLabel: "Live module · Team 3",
+    statusLabel: "Live · Calm & Support",
     description:
       "A supportive space for emotional wellbeing, rest, and mindfulness—developed independently with your unified WellHer account.",
     href: "/mentalwellbeing",
@@ -156,7 +156,7 @@ export function DashboardView({ user, isPreview = false }: DashboardViewProps) {
       iconTone: "bg-sage-soft text-sage-dark border-sage-border",
       status: "Live",
       message:
-        "Log daily meals, custom foods, water intake, and personal nutrition targets directly to MongoDB.",
+        "Log daily meals, custom foods, water intake, and personal nutrition targets in your private account.",
       href: "/nutritech",
       linkLabel: "Open NutriTech",
     },
@@ -166,7 +166,7 @@ export function DashboardView({ user, isPreview = false }: DashboardViewProps) {
       iconTone: "bg-blush-soft text-blush-dark border-blush-border",
       status: "Live",
       message:
-        "Merged from Developer 2 — explore cycle calendar, symptom journal, hormone awareness, monthly insights, and 7-language life stages.",
+        "Explore your cycle calendar, symptom journal, hormone awareness, monthly insights, and 7-language life stages.",
       href: "/femtech",
       linkLabel: "Open module",
     },
@@ -176,7 +176,7 @@ export function DashboardView({ user, isPreview = false }: DashboardViewProps) {
       iconTone: "bg-peach-soft text-peach-dark border-peach-border",
       status: "Live",
       message:
-        "Merged from Developer 3 — explore mood check-ins, journal, sleep, stress, practices, and the 3D Life-Stage Brain guide.",
+        "Explore mood check-ins, journal, sleep, stress, practices, and the Life-Stage Guide.",
       href: "/mentalwellbeing",
       linkLabel: "Open module",
     },
@@ -551,7 +551,7 @@ export function DashboardView({ user, isPreview = false }: DashboardViewProps) {
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-lavender-soft border border-lavender-border px-3 py-1 text-xs font-medium text-lavender-dark">
               <Sparkles className="h-3.5 w-3.5" />
-              Live DB state
+              Live account
             </span>
           </div>
 
@@ -605,7 +605,7 @@ export function DashboardView({ user, isPreview = false }: DashboardViewProps) {
                 Account checklist
               </h2>
               <p className="text-xs sm:text-sm text-ink-muted">
-                Every item updates automatically from your MongoDB profile.
+                Every item updates automatically from your saved profile.
               </p>
             </div>
 

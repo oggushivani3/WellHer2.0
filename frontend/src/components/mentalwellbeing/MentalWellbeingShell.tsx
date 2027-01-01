@@ -107,7 +107,7 @@ export function MentalWellbeingShell({
   }, []);
 
   const renderSidebarNav = (onNavigate?: () => void) => (
-    <nav aria-label="Mental Wellbeing navigation" className="space-y-1">
+    <nav aria-label="HERMind navigation" className="space-y-1">
       {SIDEBAR_ITEMS.map((item) => {
         const Icon = item.icon;
         const isActive = item.exact
@@ -141,13 +141,13 @@ export function MentalWellbeingShell({
 
   return (
     <div className="mental-wellbeing-shell min-h-[calc(100vh-4rem)] w-full bg-gradient-to-br from-[#FDF0F6] via-[#FFF9F7] to-[#F5EEFA]">
-      <div className="mx-auto max-w-[1440px] flex flex-col lg:flex-row gap-6 lg:px-6 lg:py-6">
+      <div className="mx-auto max-w-[1440px] flex flex-col lg:flex-row gap-5 xl:gap-6 lg:px-6 lg:py-6">
         {/* Desktop Left Sidebar — Mental Wellbeing features only */}
-        <aside className="hidden lg:block lg:w-64 shrink-0">
+        <aside className="hidden lg:block lg:w-56 xl:w-64 shrink-0">
           <div className="sticky top-24 rounded-3xl border border-[#F0D8E4] bg-white p-4 shadow-[0_6px_24px_-12px_rgba(130,48,98,0.14)] space-y-4">
             <div className="px-3 pb-3 border-b border-[#F3E2EC]">
               <p className="text-sm font-semibold text-[#A24174]">
-                Mental Wellbeing
+                HERMind
               </p>
               <p className="text-xs text-[#8B6D8E] mt-0.5">
                 Gentle emotional &amp; mind care
@@ -175,11 +175,17 @@ export function MentalWellbeingShell({
           {/* Top Bar */}
           <header className="sticky top-16 z-30 border-b border-[#F0D8E4] bg-[#FFF8FB]/90 backdrop-blur-md px-4 sm:px-6 lg:px-8 py-3.5">
             <div className="flex items-center justify-between gap-3">
+              <div className="lg:hidden px-1">
+                <p className="text-sm font-semibold text-[#A24174]">HERMind</p>
+                <p className="text-[11px] text-[#8B6D8E]">
+                  Gentle emotional &amp; mind care
+                </p>
+              </div>
               {/* Mobile menu button */}
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((open) => !open)}
-                aria-label="Toggle Mental Wellbeing menu"
+                aria-label="Toggle HERMind menu"
                 aria-expanded={mobileMenuOpen}
                 className="lg:hidden inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#EBD4E1] bg-white text-[#4B2A52] hover:bg-[#FCECF3] transition-colors cursor-pointer"
               >

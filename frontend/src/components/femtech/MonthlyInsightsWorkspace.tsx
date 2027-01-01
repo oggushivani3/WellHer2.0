@@ -231,7 +231,7 @@ export function MonthlyInsightsWorkspace() {
             className="inline-flex items-center gap-2 rounded-full border border-[#EDE0DE] bg-[#FFFDFC] px-4 py-2 text-xs font-semibold tracking-wide text-[#3D1833] shadow-xs transition-colors hover:bg-[#F7E6E7]"
           >
             <ArrowLeft className="h-3.5 w-3.5 text-[#8F3F5E]" />
-            Back to CyclHer
+            Back to FemTech
           </Link>
 
           <Link
@@ -1069,7 +1069,7 @@ export function MonthlyInsightsWorkspace() {
           <strong>Report Accuracy &amp; Medical Notice:</strong> Monthly
           Insights displays counts and simple averages calculated strictly
           from the dates and symptoms you recorded—missing months or dates are
-          never estimated or filled in. CyclHer does not measure hormone
+          never estimated or filled in. FemTech does not measure hormone
           levels, predict ovulation or fertile windows, or diagnose medical
           conditions.
         </p>

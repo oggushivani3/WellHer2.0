@@ -34,7 +34,7 @@ async function Content() {
         <section className="rounded-[2rem] border border-sky-border bg-gradient-to-br from-sky-soft/75 via-surface to-sage-soft/45 p-6 sm:p-8 shadow-soft space-y-3">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-surface border border-sky-border px-3 py-1 text-xs font-semibold text-sky">
             <SearchCheck className="h-3.5 w-3.5" />
-            Feature 3 · Nutrient Gap Detective
+            Nutrient Gap Detective
           </span>
           <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink">
             Spot gentle room to add nourishment

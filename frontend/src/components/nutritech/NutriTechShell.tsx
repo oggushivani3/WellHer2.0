@@ -23,7 +23,7 @@ export function NutriTechShell({
             <div className="rounded-3xl border border-sage-border bg-sage-soft/80 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-ink">
               <p className="leading-relaxed">
                 <span className="font-semibold text-sage-dark">Preview mode:</span>{" "}
-                Browsing the NutriTech layout without login. All API routes stay
+                Browsing the NutriHer layout without login. All API routes stay
                 protected—log in to save meals, water intake, or custom targets.
               </p>
               <Link

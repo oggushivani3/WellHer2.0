@@ -129,7 +129,7 @@ export function NutriTechOverview({ initialBundle }: NutriTechOverviewProps) {
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-[#a7f3d0] px-3 py-1 text-xs font-semibold text-[#347d69]">
                 <Sparkles className="h-3.5 w-3.5" />
-                NutriTech · {formatDateKeyLabel(initialBundle.date)}
+                NutriHer · {formatDateKeyLabel(initialBundle.date)}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fce7f3] border border-[#f9a8d4] px-3 py-1 text-xs font-semibold text-[#56345f]">
                 <Flame className="h-3.5 w-3.5 text-[#e58d67]" />
@@ -182,9 +182,9 @@ export function NutriTechOverview({ initialBundle }: NutriTechOverviewProps) {
       </section>
 
       {/* Main Summary Row: Daily Goal Ring + Water Tracker */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 min-[1200px]:grid-cols-12 gap-6">
         {/* Nutrition Snapshot Card */}
-        <section className="xl:col-span-7 rounded-[2rem] border border-line bg-surface p-6 sm:p-7 shadow-card space-y-6">
+        <section className="min-[1200px]:col-span-7 rounded-[2rem] border border-line bg-surface p-6 sm:p-7 shadow-card space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-sage-dark">
@@ -259,7 +259,7 @@ export function NutriTechOverview({ initialBundle }: NutriTechOverviewProps) {
         </section>
 
         {/* Quick Water Intake Card */}
-        <section className="xl:col-span-5 rounded-[2rem] border border-sky-border/80 bg-gradient-to-b from-sky-soft/65 to-surface p-6 sm:p-7 shadow-card flex flex-col justify-between gap-5">
+        <section className="min-[1200px]:col-span-5 rounded-[2rem] border border-sky-border/80 bg-gradient-to-b from-sky-soft/65 to-surface p-6 sm:p-7 shadow-card flex flex-col justify-between gap-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-sky">

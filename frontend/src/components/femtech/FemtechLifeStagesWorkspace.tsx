@@ -206,7 +206,7 @@ export function FemtechLifeStagesWorkspace() {
                 className="h-3.5 w-3.5 text-[#8F3F5E]"
                 aria-hidden="true"
               />
-              CyclHer · {locale.journeyEyebrow}
+              FemTech · {locale.journeyEyebrow}
             </p>
             <h1
               id="life-stages-title"

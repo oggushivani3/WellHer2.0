@@ -430,7 +430,7 @@ export function CycleCalendarWorkspace() {
           className="inline-flex items-center gap-2 rounded-full border border-[#EDE0DE] bg-[#FFFDFC] px-4 py-2 text-xs font-semibold tracking-wide text-[#3D1833] shadow-xs transition-colors hover:bg-[#F7E6E7]"
         >
           <ArrowLeft className="h-3.5 w-3.5 text-[#8F3F5E]" />
-          Back to CyclHer
+          Back to FemTech
         </Link>
 
         <div className="flex flex-col justify-between gap-4 rounded-[2rem] border border-[#EDE0DE] bg-gradient-to-r from-[#F9ECEA] via-[#F6E6E7] to-[#F2DCE1] p-6 shadow-[0_14px_34px_-18px_rgba(76,30,68,0.16)] md:flex-row md:items-end sm:p-8">
@@ -995,7 +995,7 @@ export function CycleCalendarWorkspace() {
       {/* Educational & Privacy Notice */}
       <section className="rounded-2xl border border-[#EDE0DE] bg-[#F5ECEA] p-5 sm:p-6">
         <p className="text-xs leading-6 text-[#3D1833] sm:text-sm">
-          <strong>Remember:</strong> CyclHer is an educational and personal
+          <strong>Remember:</strong> FemTech is an educational and personal
           tracking space—it does not replace professional medical advice. Your
           saved dates are private and accessible only when signed in to your
           WellHer account.

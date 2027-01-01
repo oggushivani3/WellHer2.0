@@ -118,7 +118,7 @@ export function WelcomeModal({
               <span>
                 {emailDeliveryConfigured
                   ? "We couldn't deliver the confirmation email right now. You can still continue setting up your profile."
-                  : "Email delivery isn't configured on this server yet, so no confirmation email was sent. Configure Gmail OAuth or EMAIL_SERVER_* settings in frontend/.env.local to enable real emails."}
+                  : "Your account is ready! Confirmation emails are temporarily unavailable—you can continue straight to your profile and dashboard."}
               </span>
             </div>
           )}

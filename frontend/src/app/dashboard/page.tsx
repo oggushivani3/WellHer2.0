@@ -38,8 +38,37 @@ async function DashboardContent() {
     return <DashboardView user={getPreviewSummary()} isPreview />;
   }
 
-  await connectToDatabase();
-  const userDoc = await User.findById(userId).select("-passwordHash").lean();
+  let userDoc = null;
+  try {
+    await connectToDatabase();
+    userDoc = await User.findById(userId).select("-passwordHash").lean();
+  } catch (error) {
+    console.warn("Dashboard transient database retry:", error instanceof Error ? error.name : error);
+    try {
+      await connectToDatabase();
+      userDoc = await User.findById(userId).select("-passwordHash").lean();
+    } catch {
+      return (
+        <div className="mx-auto w-full max-w-2xl px-4 py-16 text-center space-y-3">
+          <div className="rounded-[2rem] border border-line bg-surface p-8 shadow-card space-y-3">
+            <h1 className="font-display text-2xl font-semibold text-ink">
+              Connection temporarily interrupted
+            </h1>
+            <p className="text-sm text-ink-muted leading-relaxed">
+              We couldn&apos;t reach your account right now due to a brief network
+              interruption. Please refresh the page in a few seconds.
+            </p>
+            <a
+              href="/dashboard"
+              className="inline-flex items-center justify-center min-h-[42px] rounded-full bg-berry px-6 text-sm font-semibold text-white hover:bg-berry-dark transition-colors"
+            >
+              Retry dashboard
+            </a>
+          </div>
+        </div>
+      );
+    }
+  }
 
   if (!userDoc) {
     return <DashboardView user={getPreviewSummary()} isPreview />;

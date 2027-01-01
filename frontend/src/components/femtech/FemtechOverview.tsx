@@ -156,7 +156,7 @@ export function FemtechOverview() {
 
       {/* 5. Medical Responsibility Note */}
       <p className="rounded-2xl border border-[#EDE0DE] bg-[#F5ECEA] px-5 py-3.5 text-xs leading-relaxed text-[#6E5960]">
-        <strong className="text-[#3D1833]">Remember:</strong> CyclHer offers
+        <strong className="text-[#3D1833]">Remember:</strong> FemTech offers
         general education and personal tracking tools. It does not measure
         hormone levels, diagnose conditions, or replace advice from a qualified
         healthcare professional.

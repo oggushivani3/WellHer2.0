@@ -56,7 +56,7 @@ const FEATURE_CARDS = [
   {
     title: "Weekly Nutrition Intelligence Report",
     desc: "Interactive charts, 7-day emoji reflection tracker, streaks, CSV download & print.",
-    href: "/nutriher/weekly-report",
+    href: "/nutritech/tracker?tab=weekly",
     Emblem: ClayChartEmblem,
     cardBg: "from-[#e9d5ff]/80 via-white to-[#fce7f3]/35 border-[#d8b4fe]",
   },
@@ -110,7 +110,7 @@ async function NutriHerHubContent() {
                 smart swaps, weekly charts, and mood-paired nourishment—all
                 connected to your private WellHer profile. Life-stage,
                 motherhood nutrition, budget meal planning, and smart swaps now
-                live right inside NutriTech.
+                live right inside NutriHer.
               </p>
 
               <div className="flex flex-wrap gap-2.5 pt-1">
@@ -122,7 +122,7 @@ async function NutriHerHubContent() {
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
-                  href="/nutriher/weekly-report"
+                  href="/nutritech/tracker?tab=weekly"
                   className="inline-flex items-center gap-2 min-h-[44px] rounded-full bg-white/90 border border-[#f9a8d4] text-[#56345f] px-5 text-sm font-semibold hover:bg-[#fce7f3] transition-colors"
                 >
                   View Weekly Report

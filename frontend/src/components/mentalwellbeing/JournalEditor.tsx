@@ -75,7 +75,7 @@ function JournalEditorForm({
     if (!dbConfigured) {
       setSaveStatus({
         type: "error",
-        text: "Configure MONGODB_URI in frontend/.env.local to save private journal entries.",
+        text: "Sign in to save private journal entries to your account.",
       });
       return;
     }

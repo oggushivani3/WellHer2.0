@@ -2,14 +2,14 @@ import type { ExploreLocaleContent } from "../exploreContentTypes";
 
 export const EN_CONTENT: ExploreLocaleContent = {
   nav: {
-    backToCyclher: "Back to CyclHer",
+    backToCyclher: "Back to FemTech",
     calendarLink: "Cycle Calendar",
     journalLink: "Symptom Journal",
     insightsLink: "Monthly Insights",
   },
   hero: {
-    eyebrow: "WELLHER / FEMTECH / CYCLHER EXPLORE",
-    titleStart: "CyclHer",
+    eyebrow: "WELLHER / FEMTECH EXPLORE",
+    titleStart: "FemTech",
     titleHighlight: "Explore",
     subtitle:
       "Discover how menstrual cycles and hormones move together—through interactive stories, clear visuals, and your preferred language.",
@@ -263,7 +263,7 @@ export const EN_CONTENT: ExploreLocaleContent = {
       myth: "Period tracking apps can measure your personal hormone levels from symptoms.",
       fact: "Tracking tools organize the dates and experiences you enter. Only clinical blood tests or medical evaluations can measure hormone levels.",
       whyItMatters:
-        "Use CyclHer to record personal patterns, not as a substitute for clinical lab testing.",
+        "Use FemTech to record personal patterns, not as a substitute for clinical lab testing.",
     },
   ],
   didYouKnowSection: {
@@ -343,7 +343,7 @@ export const EN_CONTENT: ExploreLocaleContent = {
   },
   disclaimer: {
     title: "Educational Responsibility Notice",
-    body: "CyclHer Explore provides general health education grounded in reproductive health guidance. It does not measure your hormone levels, predict ovulation or fertility, or diagnose conditions such as PCOS, endometriosis, or thyroid disorders. Always consult a qualified healthcare professional for personal medical advice.",
+    body: "FemTech Explore provides general health education grounded in reproductive health guidance. It does not measure your hormone levels, predict ovulation or fertility, or diagnose conditions such as PCOS, endometriosis, or thyroid disorders. Always consult a qualified healthcare professional for personal medical advice.",
     notePrivacy:
       "Your personal Symptom Journal notes remain private and are never translated automatically.",
   },

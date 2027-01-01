@@ -8,7 +8,6 @@ import {
   BookOpen,
   CalendarHeart,
   Camera,
-  FileBarChart2,
   LayoutGrid,
   Menu,
   Recycle,
@@ -37,7 +36,7 @@ export const NUTRITECH_SIDEBAR_ITEMS = [
   },
   {
     href: "/nutritech/tracker",
-    label: "Daily Tracker",
+    label: "Nutrition Tracker",
     icon: Activity,
     exact: false,
   },
@@ -63,12 +62,6 @@ export const NUTRITECH_SIDEBAR_ITEMS = [
     href: "/nutriher/nutrition-mood-connection",
     label: "Nutrition & Mood",
     icon: Smile,
-    exact: false,
-  },
-  {
-    href: "/nutriher/weekly-report",
-    label: "Weekly Report",
-    icon: FileBarChart2,
     exact: false,
   },
   {
@@ -102,7 +95,7 @@ export function NutritionUnifiedSidebar() {
   }, []);
 
   const renderNav = (onNavigate?: () => void) => (
-    <nav aria-label="NutriTech navigation" className="space-y-1">
+    <nav aria-label="NutriHer navigation" className="space-y-1">
       {NUTRITECH_SIDEBAR_ITEMS.map((item) => {
         const Icon = item.icon;
         const isActive = item.exact
@@ -140,7 +133,7 @@ export function NutritionUnifiedSidebar() {
       <div className="lg:hidden w-full rounded-3xl border border-sage-border/80 bg-white p-3 shadow-card">
         <div className="flex items-center justify-between gap-2">
           <div className="px-1">
-            <p className="text-sm font-semibold text-sage-dark">NutriTech</p>
+            <p className="text-sm font-semibold text-sage-dark">NutriHer</p>
             <p className="text-[11px] text-ink-soft">
               Gentle daily nutrition care
             </p>
@@ -148,7 +141,7 @@ export function NutritionUnifiedSidebar() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((open) => !open)}
-            aria-label="Toggle NutriTech menu"
+            aria-label="Toggle NutriHer menu"
             aria-expanded={mobileMenuOpen}
             className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-sage-border bg-sage-soft/60 text-sage-dark cursor-pointer"
           >
@@ -168,12 +161,12 @@ export function NutritionUnifiedSidebar() {
 
       {/* Desktop Left Sidebar — matching Mental Wellbeing style */}
       <aside
-        aria-label="NutriTech and NutriHer navigation"
-        className="hidden lg:block lg:w-64 shrink-0"
+        aria-label="NutriHer navigation"
+        className="hidden lg:block lg:w-56 xl:w-64 shrink-0"
       >
         <div className="sticky top-24 rounded-3xl border border-sage-border/80 bg-white p-4 shadow-[0_6px_24px_-12px_rgba(52,125,105,0.16)] space-y-4">
           <div className="px-3 pb-3 border-b border-line">
-            <p className="text-sm font-semibold text-sage-dark">NutriTech</p>
+            <p className="text-sm font-semibold text-sage-dark">NutriHer</p>
             <p className="text-xs text-ink-soft mt-0.5">
               Gentle daily nutrition care
             </p>

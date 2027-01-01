@@ -111,7 +111,7 @@ export function LifeStageCards() {
         <div className="space-y-1.5">
           <p className="text-xs font-semibold uppercase tracking-wide text-[#9A68B0] flex items-center gap-1.5">
             <Brain className="h-3.5 w-3.5" aria-hidden="true" />
-            Life-Stage Mental Wellbeing Guide &middot; Interactive 3D Brain
+            HERMind Life-Stage Guide &middot; Interactive 3D Brain
           </p>
           <h2
             id="mw-lifestage-heading"

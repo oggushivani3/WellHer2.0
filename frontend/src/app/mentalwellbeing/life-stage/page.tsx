@@ -5,7 +5,7 @@ import { LifeStageCards } from "@/components/mentalwellbeing/life-stage/LifeStag
 import { SafetyBanner } from "@/components/mentalwellbeing/SafetyBanner";
 
 export const metadata: Metadata = {
-  title: "Life-Stage Mental Wellbeing Guide",
+  title: "HERMind Life-Stage Guide",
   description:
     "Explore how your brain, emotional wellbeing, and nutrition needs evolve across Adolescence, Young Adulthood, Pregnancy & Postpartum, Midlife, and Menopause & Older Adulthood.",
 };

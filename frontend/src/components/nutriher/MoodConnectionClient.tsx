@@ -84,7 +84,7 @@ export function MoodConnectionClient({
           <div className="space-y-2.5 max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-[#f9bfa3] px-3.5 py-1 text-xs font-semibold text-[#b65f3d]">
               <Sparkles className="h-3.5 w-3.5" />
-              Feature 8 · Connected to Mental Wellbeing
+              Connected to Mental Wellbeing
             </span>
             <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#56345f]">
               Food ideas matched to your mood
@@ -266,7 +266,7 @@ export function MoodConnectionClient({
 
         <section className="lg:col-span-7 rounded-[2rem] border border-line bg-surface p-6 shadow-card overflow-x-auto">
           <h2 className="font-display text-xl font-semibold text-[#56345f] mb-3">
-            Last 7 days (Mental Wellbeing × NutriTech)
+            Last 7 days (HERMind × NutriHer)
           </h2>
           <table className="w-full text-xs text-left min-w-[480px]">
             <thead>

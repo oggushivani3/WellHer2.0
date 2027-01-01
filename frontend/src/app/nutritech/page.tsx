@@ -10,7 +10,7 @@ import { NutriTechShell } from "@/components/nutritech/NutriTechShell";
 import { NutriTechOverview } from "@/components/nutritech/NutriTechOverview";
 
 export const metadata: Metadata = {
-  title: "NutriTech",
+  title: "NutriHer",
   description:
     "Daily nutrition overview, meal logging, hydration tracking, and gentle streaks inside WellHer.",
 };

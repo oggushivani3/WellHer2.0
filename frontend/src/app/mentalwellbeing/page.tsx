@@ -35,9 +35,9 @@ import { SafetyBanner } from "@/components/mentalwellbeing/SafetyBanner";
 import type { MentalWellbeingOverview } from "@/types/mentalWellbeing";
 
 export const metadata: Metadata = {
-  title: "Mental Wellbeing Dashboard",
+  title: "HERMind Dashboard",
   description:
-    "Your WellHer Mental Wellbeing hub for HERMind mood check-ins, Mindful Moments practices, and Sleep & Stress tracking.",
+    "Your WellHer HERMind hub for daily mood check-ins, Mindful Moments practices, and Sleep & Stress tracking.",
 };
 
 const SECONDARY_TOOLS = [
@@ -186,9 +186,8 @@ async function DashboardContent() {
         >
           <Sparkles className="h-4 w-4 shrink-0 text-[#BA7E4E]" aria-hidden="true" />
           <span>
-            Local preview mode: connect <code className="font-mono">MONGODB_URI</code> in{" "}
-            <code className="font-mono">frontend/.env.local</code> to enable saved check-ins,
-            journal entries, sleep logs, and stress records.
+            Preview mode: sign in to enable saved check-ins, journal entries,
+            sleep logs, and stress records.
           </span>
         </div>
       )}

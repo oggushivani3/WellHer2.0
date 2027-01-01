@@ -6,10 +6,18 @@ import { signOut, useSession } from "next-auth/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Menu, X, User, LogOut, Search, Bell } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
+import { REMINDER_SUGGESTIONS } from "@/lib/mentalwellbeing/constants";
 import {
-  MENTAL_WELLBEING_SEARCH_ITEMS,
-  REMINDER_SUGGESTIONS,
-} from "@/lib/mentalwellbeing/constants";
+  POPULAR_SEARCH_KEYWORDS,
+  searchWellHer,
+  type SearchModule,
+} from "@/lib/search-index";
+
+const MODULE_BADGE_STYLES: Record<SearchModule, string> = {
+  NutriTech: "bg-sage-soft text-sage-dark border-sage-border",
+  FemTech: "bg-blush-soft text-blush-dark border-blush-border",
+  "Mental Wellbeing": "bg-peach-soft text-peach-dark border-peach-border",
+};
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -21,23 +29,20 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const pathname = usePathname();
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [compactSearchOpen, setCompactSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
+  const compactSearchRef = useRef<HTMLDivElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);
 
-  const searchResults = useMemo(() => {
-    const query = globalSearch.trim().toLowerCase();
-    if (!query) return MENTAL_WELLBEING_SEARCH_ITEMS.slice(0, 5);
-    return MENTAL_WELLBEING_SEARCH_ITEMS.filter((item) =>
-      `${item.title} ${item.summary} ${item.category}`
-        .toLowerCase()
-        .includes(query)
-    ).slice(0, 6);
-  }, [globalSearch]);
+  const searchResults = useMemo(
+    () => searchWellHer(globalSearch, 7),
+    [globalSearch]
+  );
 
   useEffect(() => {
     const handleOutside = (event: MouseEvent) => {
@@ -46,6 +51,12 @@ export function Navbar() {
         !searchRef.current.contains(event.target as Node)
       ) {
         setSearchOpen(false);
+      }
+      if (
+        compactSearchRef.current &&
+        !compactSearchRef.current.contains(event.target as Node)
+      ) {
+        setCompactSearchOpen(false);
       }
       if (
         notificationsRef.current &&
@@ -59,7 +70,6 @@ export function Navbar() {
   }, []);
 
   const user = session?.user;
-  const isLoading = status === "loading";
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -82,15 +92,15 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 w-full bg-cream/90 backdrop-blur-lg border-b border-line shadow-[0_2px_20px_-10px_rgba(130,48,98,0.12)]">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 min-h-[64px] sm:min-h-[68px] flex items-center justify-between gap-3 py-2">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-6 xl:px-8 min-h-[64px] sm:min-h-[68px] flex items-center justify-between gap-2.5 xl:gap-4 py-2">
         <div className="shrink-0">
           <BrandLogo />
         </div>
 
-        {/* Desktop navigation (shown from lg/1024px+ to prevent tablet wrapping) */}
+        {/* Desktop navigation (shown from lg/1024px+ so laptops never collapse) */}
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-1 rounded-full bg-surface/85 border border-line p-1 shadow-xs"
+          className="hidden lg:flex items-center gap-0.5 xl:gap-1 rounded-full bg-surface/85 border border-line p-1 shadow-xs shrink-0"
         >
           {NAV_LINKS.map((link) => {
             const active = isActive(link.href);
@@ -98,7 +108,7 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`px-3.5 xl:px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-200 ${
+                className={`px-2.5 xl:px-4 py-2 rounded-full text-[13px] xl:text-sm font-medium whitespace-nowrap transition-all duration-200 ${
                   active
                     ? "bg-gradient-to-r from-berry to-berry-dark text-white shadow-sm"
                     : "text-ink-muted hover:text-ink hover:bg-berry-soft/70"
@@ -110,12 +120,13 @@ export function Navbar() {
           })}
         </nav>
 
+        {/* Full search input from 1200px+ (generous width, never truncates placeholder) */}
         <div
           ref={searchRef}
-          className="relative hidden xl:block w-[280px] 2xl:w-[320px]"
+          className="relative hidden min-[1200px]:block flex-1 min-w-[205px] max-w-[280px] 2xl:max-w-[320px]"
         >
           <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9B7EA0]"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9B7EA0]"
             aria-hidden="true"
           />
           <input
@@ -126,15 +137,35 @@ export function Navbar() {
               setGlobalSearch(event.target.value);
               setSearchOpen(true);
             }}
-            placeholder="Search WellHer wellness..."
+            placeholder="Search wellness..."
             aria-label="Search WellHer wellness"
-            className="w-full rounded-full border border-[#EBD5E2] bg-white py-2 pl-10 pr-4 text-sm text-[#3E2245] placeholder:text-[#9D85A2] focus:border-[#CC88B0] focus:outline-none focus:ring-2 focus:ring-[#EBC8DA]/60 transition"
+            className="w-full rounded-full border border-[#EBD5E2] bg-white py-2 pl-9 pr-3 text-[13px] xl:text-sm text-[#3E2245] placeholder:text-[#9D85A2] focus:border-[#CC88B0] focus:outline-none focus:ring-2 focus:ring-[#EBC8DA]/60 transition"
           />
           {searchOpen && (
-            <div className="absolute left-0 right-0 mt-2 rounded-2xl border border-[#ECD6E2] bg-white p-2 shadow-[0_18px_36px_-16px_rgba(75,42,82,0.22)] z-50 max-h-80 overflow-y-auto">
+            <div className="absolute left-0 right-0 mt-2 w-[360px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[#ECD6E2] bg-white p-2.5 shadow-[0_18px_36px_-16px_rgba(75,42,82,0.22)] z-50 max-h-96 overflow-y-auto space-y-1.5">
+              {!globalSearch.trim() && (
+                <div className="px-2 pt-1 pb-2 border-b border-[#F3E2EC] space-y-1.5">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8B6D8E]">
+                    Popular topics
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {POPULAR_SEARCH_KEYWORDS.map((kw) => (
+                      <button
+                        key={kw}
+                        type="button"
+                        onClick={() => setGlobalSearch(kw)}
+                        className="rounded-full bg-[#FDF4F8] border border-[#EBD5E2] px-2.5 py-0.5 text-[11px] font-medium text-[#56345F] hover:bg-sage-soft hover:border-sage-border hover:text-sage-dark transition-colors cursor-pointer"
+                      >
+                        {kw}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               {searchResults.length === 0 ? (
                 <p className="px-3 py-4 text-xs text-center text-[#7E6684]">
-                  No matching WellHer topics found.
+                  No matching topics found. Try Iron, Protein, Periods, Stress,
+                  Yoga, or Pregnancy.
                 </p>
               ) : (
                 searchResults.map((item) => (
@@ -147,8 +178,19 @@ export function Navbar() {
                     }}
                     className="block rounded-xl px-3 py-2.5 hover:bg-[#FCEFF5] transition-colors"
                   >
-                    <p className="text-sm font-medium text-[#3E2245]">{item.title}</p>
-                    <p className="mt-0.5 text-xs text-[#796080]">{item.summary}</p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-medium text-[#3E2245] truncate">
+                        {item.title}
+                      </p>
+                      <span
+                        className={`shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-semibold whitespace-nowrap ${MODULE_BADGE_STYLES[item.module]}`}
+                      >
+                        {item.module}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-[#796080] line-clamp-2">
+                      {item.summary}
+                    </p>
                   </Link>
                 ))
               )}
@@ -157,7 +199,66 @@ export function Navbar() {
         </div>
 
         {/* Desktop auth actions */}
-        <div className="hidden lg:flex items-center gap-2 shrink-0 min-w-[168px] justify-end">
+        <div className="hidden lg:flex items-center gap-2 shrink-0 justify-end">
+          {/* Compact search trigger on 1024px–1199px laptops */}
+          <div ref={compactSearchRef} className="relative min-[1200px]:hidden">
+            <button
+              type="button"
+              onClick={() => setCompactSearchOpen((open) => !open)}
+              aria-label="Search WellHer wellness"
+              aria-expanded={compactSearchOpen}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-strong bg-surface text-ink-muted hover:bg-berry-soft transition-colors cursor-pointer"
+            >
+              <Search className="h-4.5 w-4.5" aria-hidden="true" />
+            </button>
+            {compactSearchOpen && (
+              <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-[#ECD6E2] bg-white p-3 shadow-[0_18px_36px_-16px_rgba(75,42,82,0.22)] z-50 space-y-2">
+                <input
+                  type="search"
+                  autoFocus
+                  value={globalSearch}
+                  onChange={(event) => setGlobalSearch(event.target.value)}
+                  placeholder="Search WellHer wellness..."
+                  aria-label="Search WellHer wellness"
+                  className="w-full rounded-full border border-[#EBD5E2] bg-cream/50 py-2 px-4 text-sm text-[#3E2245] placeholder:text-[#9D85A2] focus:border-[#CC88B0] focus:outline-none"
+                />
+                <div className="max-h-64 overflow-y-auto">
+                  {searchResults.length === 0 ? (
+                    <p className="px-3 py-3 text-xs text-center text-[#7E6684]">
+                      No matching topics found. Try Iron, Protein, Periods,
+                      Stress, Yoga, or Pregnancy.
+                    </p>
+                  ) : (
+                    searchResults.map((item) => (
+                      <Link
+                        key={item.id}
+                        href={item.href}
+                        onClick={() => {
+                          setGlobalSearch("");
+                          setCompactSearchOpen(false);
+                        }}
+                        className="block rounded-xl px-3 py-2 hover:bg-[#FCEFF5] transition-colors"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-sm font-medium text-[#3E2245] truncate">
+                            {item.title}
+                          </p>
+                          <span
+                            className={`shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-semibold whitespace-nowrap ${MODULE_BADGE_STYLES[item.module]}`}
+                          >
+                            {item.module}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs text-[#796080] line-clamp-2">
+                          {item.summary}
+                        </p>
+                      </Link>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
           <div ref={notificationsRef} className="relative">
             <button
               type="button"
@@ -191,19 +292,14 @@ export function Navbar() {
               </div>
             )}
           </div>
-          {isLoading ? (
-            <div
-              aria-hidden="true"
-              className="h-9 w-28 rounded-full bg-berry-soft animate-pulse"
-            />
-          ) : user ? (
+          {user ? (
             <>
               <Link
                 href="/complete-profile"
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-medium whitespace-nowrap text-ink bg-surface border border-line-strong hover:bg-berry-soft transition-colors"
               >
                 <User className="h-4 w-4 text-berry shrink-0" />
-                <span className="max-w-[110px] truncate">
+                <span className="max-w-[96px] xl:max-w-[155px] truncate">
                   {user.name || "Profile"}
                 </span>
               </Link>
@@ -234,16 +330,8 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Tablet & Mobile compact quick action + menu toggle */}
+        {/* Tablet & Mobile menu toggle (single Sign up lives cleanly inside the drawer) */}
         <div className="flex lg:hidden items-center gap-2 shrink-0">
-          {!isLoading && !user && (
-            <Link
-              href="/signup"
-              className="hidden sm:inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap text-white bg-gradient-to-r from-berry to-berry-dark shadow-xs"
-            >
-              Sign up
-            </Link>
-          )}
           <button
             type="button"
             className="inline-flex items-center justify-center h-11 w-11 rounded-full border border-line-strong bg-surface text-ink hover:bg-berry-soft transition-colors cursor-pointer"
@@ -283,20 +371,38 @@ export function Navbar() {
               />
               {globalSearch.trim() && (
                 <div className="mt-2 rounded-2xl border border-[#ECD6E2] bg-white p-2">
-                  {searchResults.slice(0, 5).map((item) => (
-                    <Link
-                      key={item.id}
-                      href={item.href}
-                      onClick={() => {
-                        setGlobalSearch("");
-                        setMobileOpen(false);
-                      }}
-                      className="block rounded-xl px-3 py-2.5 hover:bg-[#FCEFF5]"
-                    >
-                      <p className="text-sm font-medium text-[#3E2245]">{item.title}</p>
-                      <p className="mt-0.5 text-xs text-[#796080]">{item.summary}</p>
-                    </Link>
-                  ))}
+                  {searchResults.length === 0 ? (
+                    <p className="px-3 py-3 text-xs text-center text-[#7E6684]">
+                      No matching topics found. Try Iron, Protein, Periods,
+                      Stress, Yoga, or Pregnancy.
+                    </p>
+                  ) : (
+                    searchResults.slice(0, 6).map((item) => (
+                      <Link
+                        key={item.id}
+                        href={item.href}
+                        onClick={() => {
+                          setGlobalSearch("");
+                          setMobileOpen(false);
+                        }}
+                        className="block rounded-xl px-3 py-2.5 hover:bg-[#FCEFF5]"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-sm font-medium text-[#3E2245] truncate">
+                            {item.title}
+                          </p>
+                          <span
+                            className={`shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-semibold whitespace-nowrap ${MODULE_BADGE_STYLES[item.module]}`}
+                          >
+                            {item.module}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs text-[#796080] line-clamp-2">
+                          {item.summary}
+                        </p>
+                      </Link>
+                    ))
+                  )}
                 </div>
               )}
             </div>

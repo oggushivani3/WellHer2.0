@@ -6,8 +6,8 @@ import { MentalWellbeingShell } from "@/components/mentalwellbeing/MentalWellbei
 
 export const metadata: Metadata = {
   title: {
-    default: "Mental Wellbeing",
-    template: "%s | Mental Wellbeing | WellHer",
+    default: "HERMind",
+    template: "%s | HERMind | WellHer",
   },
   description:
     "Track your mood, explore gentle yoga, meditation, and educational acupressure guides, and reflect on sleep and stress in WellHer.",

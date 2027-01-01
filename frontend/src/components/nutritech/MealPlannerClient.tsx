@@ -141,7 +141,7 @@ export function MealPlannerClient({
 
   const handleSavePlan = async () => {
     if (isPreview) {
-      setError("Log in to save meal plans to your MongoDB account.");
+      setError("Log in to save meal plans to your account.");
       return;
     }
     setSaving(true);
@@ -484,7 +484,7 @@ export function MealPlannerClient({
             {savedPlans.length === 0 ? (
               <p className="text-sm text-ink-muted">
                 No saved plans yet. Click &ldquo;Save plan to account&rdquo; above
-                to keep a plan in MongoDB.
+                to save a plan to your account.
               </p>
             ) : (
               <ul className="divide-y divide-line">

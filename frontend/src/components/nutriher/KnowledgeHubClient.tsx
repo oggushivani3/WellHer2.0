@@ -21,7 +21,7 @@ export function KnowledgeHubClient() {
       <section className="rounded-[2rem] border border-lavender-border bg-gradient-to-br from-lavender-soft/80 via-surface to-berry-soft/45 p-6 sm:p-8 shadow-soft space-y-3">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-surface border border-lavender-border px-3 py-1 text-xs font-semibold text-lavender-dark">
           <BookOpen className="h-3.5 w-3.5" />
-          Feature 12 · Nutrition Knowledge Hub
+          Nutrition Knowledge Hub
         </span>
         <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink">
           Calm, evidence-informed nutrition basics

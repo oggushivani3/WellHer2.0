@@ -98,7 +98,7 @@ export function AiCompanionClient({
       <section className="rounded-[2rem] border border-berry-border bg-gradient-to-br from-berry-soft/75 via-surface to-lavender-soft/60 p-6 sm:p-8 shadow-soft space-y-3">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-surface border border-berry-border px-3 py-1 text-xs font-semibold text-berry-dark">
           <Bot className="h-3.5 w-3.5" />
-          Feature 5 · Personalized AI Nutrition Companion
+          Personalized AI Nutrition Companion
         </span>
         <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink">
           Ask, plan, or gently upgrade meals
@@ -112,7 +112,7 @@ export function AiCompanionClient({
           <Sparkles className="h-3.5 w-3.5 text-lavender-dark" />
           {grokConfigured
             ? "Connected to live Groq AI"
-            : "Built-in fallback active — add GROQ_API_KEY in frontend/.env.local for live Groq AI"}
+            : "Guided nutrition companion ready with built-in wellness templates"}
         </p>
       </section>
 

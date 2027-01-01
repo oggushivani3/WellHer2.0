@@ -11,7 +11,7 @@ import { NutriTechShell } from "@/components/nutritech/NutriTechShell";
 import { FoodDiaryClient } from "@/components/nutritech/FoodDiaryClient";
 
 export const metadata: Metadata = {
-  title: "Food Diary | NutriTech",
+  title: "Food Diary | NutriHer",
   description: "Log daily meals, snacks, and custom foods privately in WellHer.",
 };
 

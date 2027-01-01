@@ -228,7 +228,7 @@ export const LIFE_STAGES_LOCALES: Record<LifeStagesLanguage, LifeStagesLocale> =
     sources: "Trusted learning sources",
     openReference: "Open reference",
     educationNote:
-      "CyclHer provides general education, not personal medical advice, diagnosis, or a measure of hormone levels.",
+      "FemTech provides general education, not personal medical advice, diagnosis, or a measure of hormone levels.",
     noStageFound: "This life-stage guide could not be found.",
     sections: {
       whatHappens: "What happens during this stage?",
@@ -379,7 +379,7 @@ export const LIFE_STAGES_LOCALES: Record<LifeStagesLanguage, LifeStagesLocale> =
     sources: "నమ్మదగిన సమాచార వనరులు",
     openReference: "వనరును తెరవండి",
     educationNote:
-      "CyclHer సాధారణ విద్యా సమాచారాన్ని మాత్రమే అందిస్తుంది; ఇది వ్యక్తిగత వైద్య సలహా, నిర్ధారణ లేదా హార్మోన్ స్థాయిల కొలత కాదు.",
+      "FemTech సాధారణ విద్యా సమాచారాన్ని మాత్రమే అందిస్తుంది; ఇది వ్యక్తిగత వైద్య సలహా, నిర్ధారణ లేదా హార్మోన్ స్థాయిల కొలత కాదు.",
     noStageFound: "ఈ జీవిత దశ మార్గదర్శిని కనబడలేదు.",
     sections: {
       whatHappens: "ఈ దశలో ఏమి జరుగుతుంది?",
@@ -530,7 +530,7 @@ export const LIFE_STAGES_LOCALES: Record<LifeStagesLanguage, LifeStagesLocale> =
     sources: "विश्वसनीय जानकारी के स्रोत",
     openReference: "स्रोत खोलें",
     educationNote:
-      "CyclHer सामान्य जानकारी देता है; यह व्यक्तिगत चिकित्सा सलाह, निदान या हार्मोन स्तरों का माप नहीं है।",
+      "FemTech सामान्य जानकारी देता है; यह व्यक्तिगत चिकित्सा सलाह, निदान या हार्मोन स्तरों का माप नहीं है।",
     noStageFound: "जीवन-पड़ाव की यह जानकारी नहीं मिली।",
     sections: {
       whatHappens: "इस पड़ाव में क्या होता है?",

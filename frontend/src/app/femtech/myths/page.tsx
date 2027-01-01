@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth";
 import { MythVsFactExperience } from "@/components/femtech/myths/MythVsFactExperience";
 
 export const metadata: Metadata = {
-  title: "Myth vs Fact | CyclHer",
+  title: "Myth vs Fact | FemTech",
   description:
     "Flip through 8 interactive reproductive health myths and evidence-based facts in English, Telugu, and Hindi, then test your knowledge with a 5-question quiz.",
 };

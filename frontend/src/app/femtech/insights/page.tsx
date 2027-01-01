@@ -7,7 +7,7 @@ import { MonthlyInsightsWorkspace } from "@/components/femtech/MonthlyInsightsWo
 export const metadata: Metadata = {
   title: "Monthly Insights",
   description:
-    "Monthly summaries and visual reports from your saved CyclHer cycle and symptom records.",
+    "Monthly summaries and visual reports from your saved FemTech cycle and symptom records.",
 };
 
 async function AuthenticatedMonthlyInsightsContent() {

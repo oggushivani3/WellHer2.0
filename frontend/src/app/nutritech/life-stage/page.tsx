@@ -12,7 +12,7 @@ import { NutriTechShell } from "@/components/nutritech/NutriTechShell";
 import { LifeStageClient } from "@/components/nutritech/LifeStageClient";
 
 export const metadata: Metadata = {
-  title: "Life-Stage Care | NutriTech",
+  title: "Life-Stage Care | NutriHer",
   description:
     "Confirm your life stage, dietary preferences, allergies, and gentle nutrition focus areas in WellHer.",
 };

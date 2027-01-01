@@ -38,7 +38,7 @@ export function IndianFoodClient() {
       <section className="rounded-[2rem] border border-sage-border/80 bg-gradient-to-br from-sage-soft/70 via-surface to-cream p-6 sm:p-8 shadow-soft space-y-3">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-surface border border-sage-border px-3 py-1 text-xs font-semibold text-sage-dark">
           <Utensils className="h-3.5 w-3.5" />
-          Feature 2 · Indian Food Intelligence
+          Indian Food Intelligence
         </span>
         <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink">
           Regional Indian foods &amp; everyday portions

@@ -122,7 +122,7 @@ export function LifeStageClient({
     }
 
     if (isPreview) {
-      setError("Sign in to save your life-stage preferences to MongoDB.");
+      setError("Sign in to save your life-stage preferences.");
       return;
     }
 

@@ -474,7 +474,7 @@ export function FemtechQuickCards() {
                 ? `Calculated from your own average recorded cycle length (${Math.round(
                     summary.averageCycleLengthDays
                   )} days). Cycles naturally vary, so this is only a personal estimate.`
-                : "CyclHer never guesses or hardcodes a fixed date (like Jan 15). Log at least two periods in your Cycle Calendar to generate an estimate strictly from your own history."}
+                : "FemTech never guesses or hardcodes a fixed date (like Jan 15). Log at least two periods in your Cycle Calendar to generate an estimate strictly from your own history."}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">

@@ -42,7 +42,7 @@ export async function GET(request: Request) {
 
     const docs = await FoodItem.find({ $and: filters })
       .sort({ isStarter: 1, name: 1 })
-      .limit(60)
+      .limit(120)
       .lean();
 
     return jsonSuccess(

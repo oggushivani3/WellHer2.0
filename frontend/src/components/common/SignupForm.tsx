@@ -1,10 +1,90 @@
 "use client";
 
+import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { passwordSchema } from "@/lib/validations/auth";
 import { WelcomeModal } from "./WelcomeModal";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validateSignupFields(fields: {
+  name: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  termsAccepted: boolean;
+}): { message: string; fieldId: string } | null {
+  // 1. Name
+  const trimmedName = fields.name.trim();
+  if (!trimmedName) {
+    return { message: "Please enter your name.", fieldId: "signup-name" };
+  }
+  if (trimmedName.length < 2) {
+    return {
+      message: "Full name must be at least 2 characters.",
+      fieldId: "signup-name",
+    };
+  }
+  if (trimmedName.length > 100) {
+    return {
+      message: "Full name cannot exceed 100 characters.",
+      fieldId: "signup-name",
+    };
+  }
+
+  // 2. Email
+  const trimmedEmail = fields.email.trim().toLowerCase();
+  if (!trimmedEmail || !EMAIL_PATTERN.test(trimmedEmail)) {
+    return {
+      message: "Please enter a valid email address.",
+      fieldId: "signup-email",
+    };
+  }
+  if (trimmedEmail.length > 254) {
+    return {
+      message: "Email address is too long.",
+      fieldId: "signup-email",
+    };
+  }
+
+  // 3. Password
+  if (!fields.password) {
+    return {
+      message: "Please enter a password.",
+      fieldId: "signup-password",
+    };
+  }
+  const passwordResult = passwordSchema.safeParse(fields.password);
+  if (!passwordResult.success) {
+    return {
+      message:
+        passwordResult.error.issues[0]?.message ??
+        "Please enter a stronger password.",
+      fieldId: "signup-password",
+    };
+  }
+
+  // 4. Confirm Password match
+  if (fields.password !== fields.confirmPassword) {
+    return {
+      message: "Passwords do not match.",
+      fieldId: "signup-confirm",
+    };
+  }
+
+  // 5. Terms of Service & Privacy Policy acceptance
+  if (!fields.termsAccepted) {
+    return {
+      message: "Please accept the Terms of Service and Privacy Policy.",
+      fieldId: "signup-terms",
+    };
+  }
+
+  return null;
+}
 
 export function SignupForm() {
   const router = useRouter();
@@ -27,25 +107,30 @@ export function SignupForm() {
     event.preventDefault();
     setError(null);
 
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
+    const validationError = validateSignupFields({
+      name,
+      email,
+      password,
+      confirmPassword,
+      termsAccepted,
+    });
 
-    if (!termsAccepted) {
-      setError("Please accept the Terms of Service and Privacy Policy.");
+    if (validationError) {
+      setError(validationError.message);
+      document.getElementById(validationError.fieldId)?.focus();
       return;
     }
 
     setSubmitting(true);
 
     try {
+      const normalizedEmail = email.trim().toLowerCase();
       const response = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name,
-          email,
+          name: name.trim(),
+          email: normalizedEmail,
           password,
           confirmPassword,
           termsAccepted,
@@ -222,18 +307,38 @@ export function SignupForm() {
         />
       </div>
 
-      <label className="flex items-start gap-2.5 text-xs text-ink-muted leading-relaxed cursor-pointer pt-1">
+      <div className="flex items-start gap-2.5 text-xs text-ink-muted leading-relaxed pt-1">
         <input
+          id="signup-terms"
           type="checkbox"
           checked={termsAccepted}
           onChange={(e) => setTermsAccepted(e.target.checked)}
-          className="mt-0.5 h-4 w-4 rounded border-line-strong accent-sage"
+          className="mt-0.5 h-4 w-4 rounded border-line-strong accent-sage cursor-pointer shrink-0"
         />
-        <span>
-          I accept the WellHer Terms of Service and Privacy Policy. WellHer
-          provides educational wellness tools, not medical diagnoses.
-        </span>
-      </label>
+        <label htmlFor="signup-terms" className="cursor-pointer">
+          I agree to the{" "}
+          <Link
+            href="/terms"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="font-semibold text-sage-dark underline underline-offset-2 hover:text-berry-dark"
+          >
+            Terms of Service
+          </Link>{" "}
+          and{" "}
+          <Link
+            href="/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="font-semibold text-sage-dark underline underline-offset-2 hover:text-berry-dark"
+          >
+            Privacy Policy
+          </Link>
+          . WellHer provides educational wellness tools, not medical diagnoses.
+        </label>
+      </div>
 
       <button
         type="submit"

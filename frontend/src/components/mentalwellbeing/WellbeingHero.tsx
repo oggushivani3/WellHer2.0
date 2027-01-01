@@ -65,7 +65,7 @@ export function WellbeingHero({ userName }: WellbeingHeroProps) {
             data-hero-reveal
             className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-tight text-[#3E2245] leading-[1.12]"
           >
-            Mental Wellbeing
+            HERMind
           </h1>
 
           <p

@@ -115,7 +115,7 @@ export function SleepTracker({
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#E2D2EE] bg-white/90 px-3 py-1 text-xs font-medium text-[#6B4A87]">
             <MoonStar className="h-3.5 w-3.5 text-[#8866AD]" aria-hidden="true" />
-            Mental Wellbeing &middot; Rest
+            HERMind &middot; Rest
           </div>
           <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#40243D]">
             Smart Sleep Calculator

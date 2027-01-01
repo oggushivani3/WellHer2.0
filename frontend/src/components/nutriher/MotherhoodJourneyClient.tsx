@@ -17,7 +17,7 @@ export function MotherhoodJourneyClient() {
       <section className="rounded-[2rem] border border-berry-border bg-gradient-to-br from-berry-soft/80 via-surface to-peach-soft/45 p-6 sm:p-8 shadow-soft space-y-3">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-surface border border-berry-border px-3 py-1 text-xs font-semibold text-berry-dark">
           <Baby className="h-3.5 w-3.5" />
-          Feature 7 · Motherhood Nutrition Journey
+          Motherhood Nutrition Journey
         </span>
         <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink">
           Support for pregnancy, postpartum &amp; breastfeeding

@@ -92,6 +92,12 @@ export async function connectToDatabase(): Promise<typeof mongoose> {
     return cached.conn;
   }
 
+  // If a previously cached connection dropped or closed, clear stale cache before reconnecting.
+  if (cached.conn && cached.conn.connection.readyState !== 1 && cached.conn.connection.readyState !== 2) {
+    cached.conn = null;
+    cached.promise = null;
+  }
+
   if (!cached.promise) {
     if (uri.startsWith("mongodb+srv://") && !process.env.VERCEL) {
       try {
@@ -114,7 +120,9 @@ export async function connectToDatabase(): Promise<typeof mongoose> {
 
     const opts = {
       bufferCommands: false,
-      serverSelectionTimeoutMS: 10000,
+      serverSelectionTimeoutMS: 12000,
+      socketTimeoutMS: 45000,
+      maxIdleTimeMS: 45000,
     };
 
     cached.promise = mongoose
@@ -132,13 +140,20 @@ export async function connectToDatabase(): Promise<typeof mongoose> {
         throw error;
       })
       .catch((error: unknown) => {
+        cached.conn = null;
         cached.promise = null;
         throw error;
       });
   }
 
-  cached.conn = await cached.promise;
-  return cached.conn;
+  try {
+    cached.conn = await cached.promise;
+    return cached.conn;
+  } catch (error) {
+    cached.conn = null;
+    cached.promise = null;
+    throw error;
+  }
 }
 
 export function getDatabaseStatus(): {

@@ -63,10 +63,8 @@ export function ForgotPasswordForm() {
         </div>
         {!emailConfigured && (
           <p className="rounded-2xl border border-peach-border bg-peach-soft px-4 py-3 text-xs text-peach-dark leading-relaxed">
-            Note: Outgoing email (SMTP) is not yet configured on this server.
-            A single-use reset token hash was stored securely if the account
-            exists, and an administrator can enable email delivery by adding{" "}
-            Gmail OAuth or <code>EMAIL_SERVER_*</code> settings in <code>frontend/.env.local</code>.
+            Your reset request was received. Password reset email delivery is
+            temporarily unavailable—please try again later or contact support.
           </p>
         )}
         {emailConfigured &&

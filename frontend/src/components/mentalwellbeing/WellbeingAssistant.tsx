@@ -172,11 +172,7 @@ export function WellbeingAssistant({
           role="status"
           className="rounded-2xl border border-[#EFE0CC] bg-[#FFF9F2] px-4 py-3 text-xs text-[#735538]"
         >
-          Database is not configured yet. Configure{" "}
-          <code className="font-mono">MONGODB_URI</code> and{" "}
-          <code className="font-mono">GROQ_API_KEY</code> in{" "}
-          <code className="font-mono">frontend/.env.local</code> for live AI
-          responses.
+          Assistant preview mode — live AI replies are temporarily unavailable.
         </div>
       )}
 

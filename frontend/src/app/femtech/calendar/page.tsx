@@ -7,7 +7,7 @@ import { CycleCalendarWorkspace } from "@/components/femtech/CycleCalendarWorksp
 export const metadata: Metadata = {
   title: "Cycle Calendar",
   description:
-    "Interactive monthly Cycle Calendar in WellHer CyclHer to track, save, and update period start and end dates.",
+    "Interactive monthly Cycle Calendar in WellHer FemTech to track, save, and update period start and end dates.",
 };
 
 async function AuthenticatedCalendarContent() {

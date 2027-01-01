@@ -256,10 +256,7 @@ export function StressTracker({
           role="status"
           className="rounded-2xl border border-[#EFE0CC] bg-[#FFF9F2] px-4 py-3 text-xs text-[#735538]"
         >
-          Database is not configured yet. Add{" "}
-          <code className="font-mono">MONGODB_URI</code> to{" "}
-          <code className="font-mono">frontend/.env.local</code> to persist
-          stress records.
+          Preview mode — sign in to save your stress records.
         </div>
       )}
 

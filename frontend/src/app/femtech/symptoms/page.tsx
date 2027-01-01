@@ -7,7 +7,7 @@ import { SymptomJournalWorkspace } from "@/components/femtech/SymptomJournalWork
 export const metadata: Metadata = {
   title: "Symptom Journal",
   description:
-    "Personal Symptom Journal in WellHer CyclHer to log daily symptoms, severity levels, and personal notes.",
+    "Personal Symptom Journal in WellHer FemTech to log daily symptoms, severity levels, and personal notes.",
 };
 
 async function AuthenticatedSymptomJournalContent() {

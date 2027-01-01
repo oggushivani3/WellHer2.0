@@ -1,13 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
   Loader2,
+  Minus,
   Pencil,
   Plus,
   Search,
+  Sparkles,
   Trash2,
   Utensils,
   X,
@@ -23,6 +26,16 @@ import {
 } from "@/types/nutrition";
 import { addDaysToDateKey, formatDateKeyLabel } from "@/lib/nutritech/dates";
 import { safePercentage } from "@/lib/nutritech/calculations";
+import {
+  isCurryOrSideFood,
+  isRiceBaseFood,
+  matchesIndianSubFilter,
+  matchesInternationalSubFilter,
+  matchesMealType,
+  sortFoodsForMeal,
+  type IndianSubFilter,
+  type InternationalSubFilter,
+} from "@/lib/nutritech/meal-food-filter";
 
 interface FoodDiaryClientProps {
   initialBundle: DailyTrackerBundle;
@@ -56,11 +69,18 @@ export function FoodDiaryClient({ initialBundle }: FoodDiaryClientProps) {
   const [modalTab, setModalTab] = useState<"search" | "custom">("search");
   const [searchQuery, setSearchQuery] = useState("");
   const [cuisineFilter, setCuisineFilter] = useState<"All" | "Indian" | "International">("All");
+  const [indianSubFilter, setIndianSubFilter] = useState<IndianSubFilter>("all");
+  const [intlSubFilter, setIntlSubFilter] = useState<InternationalSubFilter>("all");
+  const [mealScopedOnly, setMealScopedOnly] = useState(true);
   const [foods, setFoods] = useState<FoodItemDTO[]>([]);
+  const [allIndianFoods, setAllIndianFoods] = useState<FoodItemDTO[]>([]);
   const [loadingFoods, setLoadingFoods] = useState(false);
   const [selectedFood, setSelectedFood] = useState<FoodItemDTO | null>(null);
   const [quantity, setQuantity] = useState("1");
   const [notes, setNotes] = useState("");
+  // Multi-curry Rice Combo builder state: foodId -> servings
+  const [selectedCurryQty, setSelectedCurryQty] = useState<Record<string, number>>({});
+  const [currySearch, setCurrySearch] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   // Custom food form state
@@ -74,6 +94,8 @@ export function FoodDiaryClient({ initialBundle }: FoodDiaryClientProps) {
   const [customCarbs, setCustomCarbs] = useState("");
   const [customFat, setCustomFat] = useState("");
   const [customFiber, setCustomFiber] = useState("0");
+  const [estimatingFood, setEstimatingFood] = useState(false);
+  const [estimateNote, setEstimateNote] = useState<string | null>(null);
 
   // Inline edit state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -119,22 +141,201 @@ export function FoodDiaryClient({ initialBundle }: FoodDiaryClientProps) {
     }
   }, []);
 
+  const fetchIndianCatalogForCombo = useCallback(async () => {
+    try {
+      const response = await fetch("/api/nutritech/foods?cuisine=Indian");
+      const json = await response.json();
+      if (response.ok && json.success) {
+        setAllIndianFoods(json.data.foods);
+      }
+    } catch {
+      // Non-blocking
+    }
+  }, []);
+
   useEffect(() => {
     if (!modalOpen || modalTab !== "search") return;
     const timer = setTimeout(() => {
       void fetchFoods(searchQuery, cuisineFilter);
-    }, 200);
+    }, 180);
     return () => clearTimeout(timer);
   }, [modalOpen, modalTab, searchQuery, cuisineFilter, fetchFoods]);
+
+  useEffect(() => {
+    if (modalOpen && allIndianFoods.length === 0) {
+      void fetchIndianCatalogForCombo();
+    }
+  }, [modalOpen, allIndianFoods.length, fetchIndianCatalogForCombo]);
 
   const openAddModal = (mealType: MealType) => {
     setModalMealType(mealType);
     setModalTab("search");
+    setSearchQuery("");
+    setCuisineFilter("All");
+    setIndianSubFilter(
+      mealType === "lunch" || mealType === "dinner"
+        ? "rice_combo"
+        : mealType === "breakfast"
+          ? "tiffin"
+          : "all"
+    );
+    setIntlSubFilter("all");
+    setMealScopedOnly(true);
     setSelectedFood(null);
     setQuantity("1");
     setNotes("");
+    setSelectedCurryQty({});
+    setCurrySearch("");
+    setEstimateNote(null);
     setPageError(null);
     setModalOpen(true);
+  };
+
+  const riceBases = useMemo(
+    () =>
+      allIndianFoods
+        .filter(isRiceBaseFood)
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [allIndianFoods]
+  );
+
+  const availableCurries = useMemo(() => {
+    const q = currySearch.trim().toLowerCase();
+    return allIndianFoods
+      .filter(isCurryOrSideFood)
+      .filter((f) =>
+        !q
+          ? true
+          : f.name.toLowerCase().includes(q) ||
+            f.category.toLowerCase().includes(q)
+      )
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [allIndianFoods, currySearch]);
+
+  const displayedFoods = useMemo(() => {
+    const sorted = sortFoodsForMeal(foods, modalMealType);
+    if (searchQuery.trim()) return sorted;
+
+    if (cuisineFilter === "Indian") {
+      return sorted.filter((f) => matchesIndianSubFilter(f, indianSubFilter));
+    }
+    if (cuisineFilter === "International") {
+      return sorted.filter((f) =>
+        matchesInternationalSubFilter(f, intlSubFilter)
+      );
+    }
+    if (mealScopedOnly) {
+      return sorted.filter((f) => matchesMealType(f, modalMealType));
+    }
+    return sorted;
+  }, [
+    foods,
+    modalMealType,
+    searchQuery,
+    cuisineFilter,
+    indianSubFilter,
+    intlSubFilter,
+    mealScopedOnly,
+  ]);
+
+  const toggleCurrySelection = (foodId: string) => {
+    setSelectedCurryQty((prev) => {
+      if (prev[foodId] !== undefined) {
+        const next = { ...prev };
+        delete next[foodId];
+        return next;
+      }
+      return { ...prev, [foodId]: 1 };
+    });
+  };
+
+  const adjustCurryQty = (foodId: string, delta: number) => {
+    setSelectedCurryQty((prev) => {
+      const current = prev[foodId] ?? 1;
+      const nextVal = Math.round((current + delta) * 10) / 10;
+      if (nextVal < 0.5) {
+        const next = { ...prev };
+        delete next[foodId];
+        return next;
+      }
+      return { ...prev, [foodId]: Math.min(10, nextVal) };
+    });
+  };
+
+  const selectedCurryItems = useMemo(() => {
+    return Object.entries(selectedCurryQty)
+      .map(([id, qty]) => {
+        const food = allIndianFoods.find((f) => f.id === id);
+        return food ? { food, qty } : null;
+      })
+      .filter((x): x is { food: FoodItemDTO; qty: number } => x !== null);
+  }, [selectedCurryQty, allIndianFoods]);
+
+  const activeRiceForCombo =
+    selectedFood && isRiceBaseFood(selectedFood)
+      ? selectedFood
+      : riceBases.find((r) => /white rice/i.test(r.name)) ?? riceBases[0] ?? null;
+
+  const isRiceComboBuilderOpen =
+    !selectedFood &&
+    cuisineFilter === "Indian" &&
+    indianSubFilter === "rice_combo";
+
+  const handleLogRiceCombo = async (
+    baseFood: FoodItemDTO,
+    baseQty: number,
+    curries: Array<{ food: FoodItemDTO; qty: number }>,
+    comboNote: string
+  ) => {
+    setSubmitting(true);
+    setPageError(null);
+    const itemsToLog = [{ food: baseFood, qty: baseQty }, ...curries];
+    const addedLogs: FoodLogDTO[] = [];
+    let latestSummary = summary;
+
+    try {
+      for (const item of itemsToLog) {
+        const response = await fetch("/api/nutritech/diary", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            date,
+            mealType: modalMealType,
+            foodItemId: item.food.id,
+            quantity: item.qty,
+            notes:
+              comboNote.trim() ||
+              (curries.length > 0 && item.food.id === baseFood.id
+                ? `Paired with ${curries.map((c) => c.food.name.split(" (")[0]).join(", ")}`
+                : ""),
+          }),
+        });
+        const json = await response.json();
+        if (!response.ok || !json.success) {
+          setPageError(json.message ?? `Could not log ${item.food.name}.`);
+          setSubmitting(false);
+          return;
+        }
+        addedLogs.push(json.data.log);
+        latestSummary = json.data.summary;
+      }
+
+      setLogs((prev) => [...prev, ...addedLogs]);
+      setSummary(latestSummary);
+      setSelectedCurryQty({});
+      setCurrySearch("");
+      setNotes("");
+      setModalOpen(false);
+      setPageMessage(
+        curries.length > 0
+          ? `Added ${baseFood.name} + ${curries.length} ${curries.length === 1 ? "curry" : "curries"} to ${modalMealType}.`
+          : `Added ${baseFood.name} to ${modalMealType}.`
+      );
+    } catch {
+      setPageError("Network error while logging your meal combo.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleLogFood = async (event: React.FormEvent) => {
@@ -143,6 +344,11 @@ export function FoodDiaryClient({ initialBundle }: FoodDiaryClientProps) {
     const parsedQty = Number(quantity);
     if (!Number.isFinite(parsedQty) || parsedQty < 0.1 || parsedQty > 30) {
       setPageError("Enter a quantity between 0.1 and 30.");
+      return;
+    }
+
+    if (isRiceBaseFood(selectedFood) && selectedCurryItems.length > 0) {
+      await handleLogRiceCombo(selectedFood, parsedQty, selectedCurryItems, notes);
       return;
     }
 
@@ -174,6 +380,59 @@ export function FoodDiaryClient({ initialBundle }: FoodDiaryClientProps) {
       setPageError("Network error while logging food.");
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleEstimateWithAi = async () => {
+    const trimmed = searchQuery.trim();
+    if (!trimmed) return;
+    setEstimatingFood(true);
+    setPageError(null);
+    setEstimateNote(null);
+    try {
+      const response = await fetch("/api/nutritech/foods/estimate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          foodName: trimmed,
+          cuisineHint: cuisineFilter,
+        }),
+      });
+      const json = await response.json();
+      if (!response.ok || !json.success) {
+        setCustomName(trimmed);
+        if (cuisineFilter !== "All") setCustomCuisine(cuisineFilter);
+        setModalTab("custom");
+        setEstimateNote(
+          json.message ??
+            "Could not auto-estimate right now — enter details below to save."
+        );
+        return;
+      }
+      const est = json.data.estimate;
+      setCustomName(est.name);
+      setCustomCategory(est.category);
+      setCustomCuisine(est.cuisineTag);
+      setCustomServingLabel(est.servingLabel);
+      setCustomServingGrams(String(est.servingGrams));
+      setCustomCalories(String(est.calories));
+      setCustomProtein(String(est.proteinG));
+      setCustomCarbs(String(est.carbsG));
+      setCustomFat(String(est.fatG));
+      setCustomFiber(String(est.fiberG));
+      setEstimateNote(
+        json.data.note ?? "Approximate AI estimate — review values before saving."
+      );
+      setModalTab("custom");
+    } catch {
+      setCustomName(trimmed);
+      if (cuisineFilter !== "All") setCustomCuisine(cuisineFilter);
+      setModalTab("custom");
+      setEstimateNote(
+        "Network error while estimating — enter details below to save."
+      );
+    } finally {
+      setEstimatingFood(false);
     }
   };
 
@@ -215,6 +474,7 @@ export function FoodDiaryClient({ initialBundle }: FoodDiaryClientProps) {
       setCustomCarbs("");
       setCustomFat("");
       setCustomFiber("0");
+      setEstimateNote(null);
     } catch {
       setPageError("Network error while saving custom food.");
     } finally {
@@ -555,7 +815,13 @@ export function FoodDiaryClient({ initialBundle }: FoodDiaryClientProps) {
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search idli, dal, eggs, oats..."
+                      placeholder={
+                        modalMealType === "lunch" || modalMealType === "dinner"
+                          ? "Search rice, tomato curry, chicken curry, dal..."
+                          : modalMealType === "breakfast"
+                            ? "Search idli, dosa, poha, oats, eggs..."
+                            : "Search roasted chana, almonds, fruit..."
+                      }
                       className="w-full min-h-[44px] rounded-full border border-line-strong bg-cream/60 pl-10 pr-4 text-base sm:text-sm focus:outline-none focus:border-sage"
                     />
                   </div>
@@ -564,11 +830,31 @@ export function FoodDiaryClient({ initialBundle }: FoodDiaryClientProps) {
                       <button
                         key={c}
                         type="button"
-                        onClick={() => setCuisineFilter(c)}
-                        className={`min-h-[44px] px-3.5 rounded-full text-xs font-semibold border cursor-pointer ${
+                        onClick={() => {
+                          setCuisineFilter(c);
+                          setSelectedFood(null);
+                          if (c === "Indian") {
+                            setIndianSubFilter(
+                              modalMealType === "lunch" || modalMealType === "dinner"
+                                ? "rice_combo"
+                                : modalMealType === "breakfast"
+                                  ? "tiffin"
+                                  : "all"
+                            );
+                          } else if (c === "International") {
+                            setIntlSubFilter(
+                              modalMealType === "lunch" || modalMealType === "dinner"
+                                ? "meals"
+                                : modalMealType === "breakfast"
+                                  ? "breakfast"
+                                  : "all"
+                            );
+                          }
+                        }}
+                        className={`min-h-[44px] px-3.5 rounded-full text-xs font-semibold border cursor-pointer transition-colors ${
                           cuisineFilter === c
                             ? "bg-sage-soft border-sage-border text-sage-dark"
-                            : "bg-surface border-line text-ink-muted"
+                            : "bg-surface border-line text-ink-muted hover:bg-cream"
                         }`}
                       >
                         {c}
@@ -576,6 +862,107 @@ export function FoodDiaryClient({ initialBundle }: FoodDiaryClientProps) {
                     ))}
                   </div>
                 </div>
+
+                {/* Contextual meal-style options after choosing Indian / International / All */}
+                {!searchQuery.trim() && cuisineFilter === "All" && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setMealScopedOnly(true)}
+                      className={`rounded-full border px-3 py-1 text-xs font-semibold capitalize cursor-pointer transition-colors ${
+                        mealScopedOnly
+                          ? "bg-sage text-white border-sage"
+                          : "bg-surface border-line text-ink-muted hover:bg-sage-soft/50"
+                      }`}
+                    >
+                      {modalMealType} menu
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMealScopedOnly(false)}
+                      className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer transition-colors ${
+                        !mealScopedOnly
+                          ? "bg-sage text-white border-sage"
+                          : "bg-surface border-line text-ink-muted hover:bg-sage-soft/50"
+                      }`}
+                    >
+                      All foods
+                    </button>
+                    {(modalMealType === "lunch" || modalMealType === "dinner") && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCuisineFilter("Indian");
+                          setIndianSubFilter("rice_combo");
+                          setSelectedFood(null);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full border border-sage-border bg-sage-soft px-3 py-1 text-xs font-semibold text-sage-dark hover:bg-sage hover:text-white cursor-pointer transition-colors"
+                      >
+                        <Sparkles className="h-3 w-3" />
+                        Indian Rice + Curries
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {!searchQuery.trim() && cuisineFilter === "Indian" && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        { id: "rice_combo", label: "Rice + Curries" },
+                        { id: "curries", label: "Curries & Dals" },
+                        { id: "all", label: "All Indian" },
+                        { id: "tiffin", label: "Breakfast & Tiffin" },
+                        { id: "snacks", label: "Snacks & Drinks" },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setIndianSubFilter(opt.id);
+                          setSelectedFood(null);
+                        }}
+                        className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer transition-colors ${
+                          indianSubFilter === opt.id
+                            ? "bg-berry text-white border-berry"
+                            : "bg-cream border-line text-ink-muted hover:bg-berry-soft"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {!searchQuery.trim() && cuisineFilter === "International" && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        { id: "meals", label: "Mains & Bowls" },
+                        { id: "breakfast", label: "Breakfast & Toast" },
+                        { id: "snacks", label: "Snacks & Dairy" },
+                        { id: "all", label: "All International" },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setIntlSubFilter(opt.id);
+                          setSelectedFood(null);
+                        }}
+                        className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer transition-colors ${
+                          intlSubFilter === opt.id
+                            ? "bg-berry text-white border-berry"
+                            : "bg-cream border-line text-ink-muted hover:bg-berry-soft"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
                 {selectedFood ? (
                   <form onSubmit={handleLogFood} className="rounded-3xl border border-sage-border bg-sage-soft/45 p-5 space-y-4">
@@ -588,7 +975,10 @@ export function FoodDiaryClient({ initialBundle }: FoodDiaryClientProps) {
                       </div>
                       <button
                         type="button"
-                        onClick={() => setSelectedFood(null)}
+                        onClick={() => {
+                          setSelectedFood(null);
+                          setSelectedCurryQty({});
+                        }}
                         className="text-xs font-semibold text-berry-dark hover:underline cursor-pointer"
                       >
                         Change
@@ -621,43 +1011,280 @@ export function FoodDiaryClient({ initialBundle }: FoodDiaryClientProps) {
                       </label>
                     </div>
 
-                    <p className="text-xs text-ink">
-                      Estimated total:{" "}
-                      <strong>{Math.round(selectedFood.calories * previewQty)} kcal</strong>{" "}
-                      · Protein {(selectedFood.proteinG * previewQty).toFixed(1)} g · Carbs{" "}
-                      {(selectedFood.carbsG * previewQty).toFixed(1)} g · Fat{" "}
-                      {(selectedFood.fatG * previewQty).toFixed(1)} g
-                    </p>
+                    {/* Multi-Curry Pairing right inside any selected Rice item */}
+                    {isRiceBaseFood(selectedFood) && availableCurries.length > 0 && (
+                      <div className="rounded-2xl border border-sage-border/80 bg-surface p-3.5 space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-xs font-semibold text-ink">
+                            Pair with 1 or multiple curries / sides (optional)
+                          </p>
+                          {selectedCurryItems.length > 0 && (
+                            <span className="rounded-full bg-sage-soft px-2.5 py-0.5 text-[11px] font-semibold text-sage-dark">
+                              {selectedCurryItems.length} selected
+                            </span>
+                          )}
+                        </div>
+                        <input
+                          type="text"
+                          value={currySearch}
+                          onChange={(e) => setCurrySearch(e.target.value)}
+                          placeholder="Filter curries (tomato, chicken, dal, sambar, raita...)"
+                          className="w-full min-h-[38px] rounded-xl border border-line-strong bg-cream/50 px-3 text-xs focus:outline-none focus:border-sage"
+                        />
+                        <div className="max-h-40 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 pr-1">
+                          {availableCurries.map((curry) => {
+                            const qty = selectedCurryQty[curry.id];
+                            const checked = qty !== undefined;
+                            return (
+                              <div
+                                key={curry.id}
+                                className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 text-xs transition-colors ${
+                                  checked
+                                    ? "bg-sage-soft/75 border-sage-border"
+                                    : "bg-cream/40 border-line hover:bg-sage-soft/30"
+                                }`}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => toggleCurrySelection(curry.id)}
+                                  className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
+                                >
+                                  <span
+                                    className={`h-4 w-4 shrink-0 rounded-md border flex items-center justify-center ${
+                                      checked
+                                        ? "bg-sage border-sage text-white"
+                                        : "border-line-strong bg-white"
+                                    }`}
+                                  >
+                                    {checked && <Check className="h-3 w-3" />}
+                                  </span>
+                                  <span className="truncate font-medium text-ink">
+                                    {curry.name.split(" (")[0]}
+                                  </span>
+                                </button>
+                                {checked ? (
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    <button
+                                      type="button"
+                                      onClick={() => adjustCurryQty(curry.id, -0.5)}
+                                      className="h-6 w-6 rounded-full border border-sage-border bg-white flex items-center justify-center text-sage-dark cursor-pointer"
+                                      aria-label={`Decrease ${curry.name}`}
+                                    >
+                                      <Minus className="h-3 w-3" />
+                                    </button>
+                                    <span className="w-6 text-center font-semibold text-ink">
+                                      {qty}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => adjustCurryQty(curry.id, 0.5)}
+                                      className="h-6 w-6 rounded-full border border-sage-border bg-white flex items-center justify-center text-sage-dark cursor-pointer"
+                                      aria-label={`Increase ${curry.name}`}
+                                    >
+                                      <Plus className="h-3 w-3" />
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <span className="text-[10px] text-ink-soft shrink-0">
+                                    {curry.calories} kcal
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {(() => {
+                      const extraCals = selectedCurryItems.reduce(
+                        (s, item) => s + item.food.calories * item.qty,
+                        0
+                      );
+                      const extraP = selectedCurryItems.reduce(
+                        (s, item) => s + item.food.proteinG * item.qty,
+                        0
+                      );
+                      const extraC = selectedCurryItems.reduce(
+                        (s, item) => s + item.food.carbsG * item.qty,
+                        0
+                      );
+                      const extraF = selectedCurryItems.reduce(
+                        (s, item) => s + item.food.fatG * item.qty,
+                        0
+                      );
+                      const totalCals = Math.round(selectedFood.calories * previewQty + extraCals);
+                      const totalP = (selectedFood.proteinG * previewQty + extraP).toFixed(1);
+                      const totalC = (selectedFood.carbsG * previewQty + extraC).toFixed(1);
+                      const totalF = (selectedFood.fatG * previewQty + extraF).toFixed(1);
+                      return (
+                        <p className="text-xs text-ink">
+                          Estimated total: <strong>{totalCals} kcal</strong> · Protein{" "}
+                          {totalP} g · Carbs {totalC} g · Fat {totalF} g
+                          {selectedCurryItems.length > 0 && (
+                            <span className="block text-[11px] text-ink-muted mt-0.5">
+                              Logs {selectedFood.name.split(" (")[0]} +{" "}
+                              {selectedCurryItems
+                                .map((c) => `${c.food.name.split(" (")[0]} (${c.qty}×)`)
+                                .join(" + ")}
+                            </span>
+                          )}
+                        </p>
+                      );
+                    })()}
 
                     <button
                       type="submit"
                       disabled={submitting}
                       className="w-full min-h-[46px] rounded-full bg-sage text-white font-semibold text-sm hover:bg-sage-dark disabled:opacity-60 cursor-pointer"
                     >
-                      {submitting ? "Saving..." : `Log to ${modalMealType}`}
+                      {submitting
+                        ? "Saving..."
+                        : selectedCurryItems.length > 0
+                          ? `Log rice + ${selectedCurryItems.length} ${selectedCurryItems.length === 1 ? "curry" : "curries"} to ${modalMealType}`
+                          : `Log to ${modalMealType}`}
                     </button>
                   </form>
+                ) : isRiceComboBuilderOpen && !searchQuery.trim() && activeRiceForCombo ? (
+                  <div className="rounded-3xl border border-sage-border bg-sage-soft/35 p-4 space-y-3.5">
+                    <div className="space-y-1">
+                      <p className="text-xs font-semibold uppercase tracking-[0.1em] text-sage-dark">
+                        Indian Rice &amp; Multiple Curries
+                      </p>
+                      <p className="text-xs text-ink-muted">
+                        Choose your rice bowl first, then tap one or multiple curries, dals, or raita to log together.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {riceBases.map((rice) => (
+                        <button
+                          key={rice.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedFood(rice);
+                            setQuantity("1");
+                          }}
+                          className="rounded-2xl border border-sage-border bg-surface px-3.5 py-2 text-left hover:bg-sage-soft transition-colors cursor-pointer"
+                        >
+                          <p className="text-xs font-semibold text-ink">
+                            {rice.name}
+                          </p>
+                          <p className="text-[11px] text-ink-muted">
+                            {rice.servingLabel} · {rice.calories} kcal
+                          </p>
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="pt-2 border-t border-sage-border/60 space-y-2">
+                      <p className="text-[11px] font-semibold text-ink-muted">
+                        Or log a single curry / dal directly:
+                      </p>
+                      <div className="max-h-48 overflow-y-auto divide-y divide-line rounded-2xl border border-line bg-surface">
+                        {displayedFoods
+                          .filter((f) => !isRiceBaseFood(f))
+                          .map((food) => (
+                            <button
+                              key={food.id}
+                              type="button"
+                              onClick={() => setSelectedFood(food)}
+                              className="w-full text-left px-3.5 py-2.5 hover:bg-sage-soft/50 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+                            >
+                              <div className="min-w-0">
+                                <p className="text-xs font-semibold text-ink truncate">
+                                  {food.name}
+                                </p>
+                                <p className="text-[11px] text-ink-muted truncate">
+                                  {food.servingLabel} · P {food.proteinG}g · C {food.carbsG}g · F {food.fatG}g
+                                </p>
+                              </div>
+                              <span className="text-xs font-semibold text-sage-dark shrink-0">
+                                {food.calories} kcal
+                              </span>
+                            </button>
+                          ))}
+                      </div>
+                    </div>
+                  </div>
                 ) : (
                   <div className="max-h-72 overflow-y-auto divide-y divide-line rounded-2xl border border-line">
                     {loadingFoods ? (
                       <div className="py-10 text-center text-sm text-ink-muted">
                         Searching foods...
                       </div>
-                    ) : foods.length === 0 ? (
-                      <div className="py-10 text-center text-sm text-ink-muted">
-                        No matches found. Try the &ldquo;+ Custom food&rdquo; tab!
+                    ) : displayedFoods.length === 0 ? (
+                      <div className="py-8 px-4 text-center text-sm text-ink-muted space-y-3">
+                        <p>
+                          {searchQuery.trim()
+                            ? `No catalog match found for "${searchQuery.trim()}".`
+                            : "No matches in this filter."}
+                        </p>
+                        {searchQuery.trim() ? (
+                          <div className="flex flex-wrap items-center justify-center gap-2">
+                            <button
+                              type="button"
+                              disabled={estimatingFood}
+                              onClick={() => void handleEstimateWithAi()}
+                              className="inline-flex items-center gap-1.5 min-h-[38px] rounded-full bg-sage text-white px-4 text-xs font-semibold hover:bg-sage-dark disabled:opacity-60 cursor-pointer"
+                            >
+                              {estimatingFood ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <Sparkles className="h-3.5 w-3.5" />
+                              )}
+                              {estimatingFood
+                                ? "Estimating..."
+                                : `Estimate "${searchQuery.trim()}" with AI`}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCustomName(searchQuery.trim());
+                                if (cuisineFilter !== "All") {
+                                  setCustomCuisine(cuisineFilter);
+                                }
+                                setEstimateNote(null);
+                                setModalTab("custom");
+                              }}
+                              className="inline-flex items-center gap-1.5 min-h-[38px] rounded-full border border-berry-border bg-berry-soft px-4 text-xs font-semibold text-berry-dark hover:bg-berry hover:text-white transition-colors cursor-pointer"
+                            >
+                              + Add manually
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMealScopedOnly(false);
+                              setIndianSubFilter("all");
+                              setIntlSubFilter("all");
+                            }}
+                            className="text-xs font-semibold text-sage-dark hover:underline cursor-pointer"
+                          >
+                            Show all foods
+                          </button>
+                        )}
                       </div>
                     ) : (
-                      foods.map((food) => (
+                      displayedFoods.map((food) => (
                         <button
                           key={food.id}
                           type="button"
-                          onClick={() => setSelectedFood(food)}
+                          onClick={() => {
+                            setSelectedFood(food);
+                            setSelectedCurryQty({});
+                          }}
                           className="w-full text-left px-4 py-3 hover:bg-sage-soft/50 transition-colors flex items-center justify-between gap-3 cursor-pointer"
                         >
                           <div className="min-w-0">
                             <p className="text-sm font-medium text-ink truncate">
                               {food.name}
+                              {isRiceBaseFood(food) && (
+                                <span className="ml-2 rounded-full bg-sage-soft border border-sage-border px-2 py-0.5 text-[10px] font-semibold text-sage-dark">
+                                  + Add curries
+                                </span>
+                              )}
                               {food.isCustom && (
                                 <span className="ml-2 rounded-full bg-berry-soft px-2 py-0.5 text-[10px] font-semibold text-berry-dark">
                                   Custom
@@ -679,6 +1306,28 @@ export function FoodDiaryClient({ initialBundle }: FoodDiaryClientProps) {
               </div>
             ) : (
               <form onSubmit={handleCreateCustomFood} className="space-y-3.5">
+                <div className="rounded-2xl border border-sage-border bg-sage-soft/50 px-3.5 py-2.5 text-xs text-ink flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    Logging rice with tomato curry, chicken curry, or multiple curries?
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModalTab("search");
+                      setCuisineFilter("Indian");
+                      setIndianSubFilter("rice_combo");
+                      setSelectedFood(null);
+                    }}
+                    className="font-semibold text-sage-dark hover:underline cursor-pointer"
+                  >
+                    Use Rice + Curries builder →
+                  </button>
+                </div>
+                {estimateNote && (
+                  <p className="rounded-2xl border border-lavender-border bg-lavender-soft/60 px-3.5 py-2.5 text-xs font-medium text-lavender-dark">
+                    {estimateNote}
+                  </p>
+                )}
                 <p className="text-xs text-ink-muted">
                   Custom foods are saved privately to your account only.
                 </p>

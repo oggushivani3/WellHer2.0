@@ -10,7 +10,7 @@ import { NutriTechShell } from "@/components/nutritech/NutriTechShell";
 import { MealPlannerClient } from "@/components/nutritech/MealPlannerClient";
 
 export const metadata: Metadata = {
-  title: "Meal Planner | NutriTech",
+  title: "Meal Planner | NutriHer",
   description:
     "Daily and weekly meal templates, budget-friendly ingredient principles, smart substitutions, and pantry matcher.",
 };

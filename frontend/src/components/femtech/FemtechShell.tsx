@@ -88,7 +88,7 @@ export function FemtechShell({ children }: FemtechShellProps) {
   }, [mobileMenuOpen]);
 
   const renderNavigation = (onNavigate?: () => void) => (
-    <nav aria-label="CyclHer navigation" className="space-y-1">
+    <nav aria-label="FemTech navigation" className="space-y-1">
       {NAV_ITEMS.map((item) => {
         const Icon = item.icon;
         const active = isNavItemActive(item.href, pathname);
@@ -147,7 +147,7 @@ export function FemtechShell({ children }: FemtechShellProps) {
         />
       </svg>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-col gap-5 px-4 py-4 sm:px-6 sm:py-6 lg:grid lg:grid-cols-[264px_minmax(0,1fr)] lg:items-start lg:gap-8 lg:px-8">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-col gap-5 px-4 py-4 sm:px-6 sm:py-6 lg:grid lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[264px_minmax(0,1fr)] lg:items-start lg:gap-5 xl:gap-8 lg:px-6 xl:px-8">
         <aside className="hidden lg:block">
           <div className="sticky top-24 space-y-4">
             <div className="rounded-3xl border border-[#EDE0DE] bg-[#FFFDFC]/96 p-4 shadow-[0_12px_30px_-20px_rgba(61,24,51,0.12)]">
@@ -157,10 +157,10 @@ export function FemtechShell({ children }: FemtechShellProps) {
                 </span>
                 <div>
                   <p className="font-display text-base font-semibold text-[#3D1833]">
-                    CyclHer
+                    FemTech
                   </p>
                   <p className="text-[11px] font-medium text-[#7A616A]">
-                    Your FemTech space
+                    Cycle &amp; reproductive care
                   </p>
                 </div>
               </div>
@@ -177,7 +177,7 @@ export function FemtechShell({ children }: FemtechShellProps) {
                   </p>
                 </div>
                 <p className="text-[11px] leading-relaxed text-[#725B63]">
-                  WellHer · CyclHer
+                  WellHer · FemTech
                 </p>
                 <Link
                   href="/femtech/hormones"
@@ -204,10 +204,10 @@ export function FemtechShell({ children }: FemtechShellProps) {
                 </span>
                 <span>
                   <span className="block font-display text-sm font-semibold text-[#3D1833]">
-                    CyclHer
+                    FemTech
                   </span>
                   <span className="block text-[10px] font-medium uppercase tracking-[0.12em] text-[#7A616A]">
-                    FemTech
+                    WellHer
                   </span>
                 </span>
               </Link>
@@ -216,7 +216,7 @@ export function FemtechShell({ children }: FemtechShellProps) {
                 type="button"
                 onClick={() => setMobileMenuOpen((open) => !open)}
                 aria-label={
-                  mobileMenuOpen ? "Close CyclHer menu" : "Open CyclHer menu"
+                  mobileMenuOpen ? "Close FemTech menu" : "Open FemTech menu"
                 }
                 aria-expanded={mobileMenuOpen}
                 aria-controls="femtech-mobile-navigation"

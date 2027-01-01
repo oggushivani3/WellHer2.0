@@ -20,10 +20,10 @@ export async function generateMetadata({
 }: LifeStagePageProps): Promise<Metadata> {
   const { stage } = await params;
   if (!isLifeStageId(stage)) {
-    return { title: "Life Stages | CyclHer" };
+    return { title: "Life Stages | FemTech" };
   }
   return {
-    title: `${LIFE_STAGES_LOCALES.en.stages[stage].title} | CyclHer`,
+    title: `${LIFE_STAGES_LOCALES.en.stages[stage].title} | FemTech`,
     description: LIFE_STAGES_LOCALES.en.stages[stage].introduction,
   };
 }
