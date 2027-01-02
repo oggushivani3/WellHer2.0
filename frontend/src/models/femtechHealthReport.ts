@@ -26,7 +26,7 @@ export interface IFemtechHealthReport {
   parsedItems: HealthReportLabItem[];
   aiExplanation: string;
   aiStatus: HealthReportAiStatus;
-  aiProvider: "xai-grok" | "none";
+  aiProvider: "groq" | "xai-grok" | "none";
   createdAt: Date;
   updatedAt: Date;
 }
@@ -126,7 +126,7 @@ const femtechHealthReportSchema = new Schema<IFemtechHealthReport>(
     aiProvider: {
       type: String,
       required: true,
-      enum: ["xai-grok", "none"],
+      enum: ["groq", "xai-grok", "none"],
       default: "none",
     },
   },

@@ -4,8 +4,8 @@
  */
 
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
-const DEFAULT_TEXT_MODEL = "llama-3.3-70b-versatile";
-const DEFAULT_VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
+const DEFAULT_TEXT_MODEL = "openai/gpt-oss-20b";
+const DEFAULT_VISION_MODEL = "qwen/qwen3.8-27b";
 const REQUEST_TIMEOUT_MS = 20000;
 
 function getGroqApiKey(): string {
@@ -19,7 +19,7 @@ export function isGrokConfigured(): boolean {
   return key.length >= 12;
 }
 
-interface GrokResult {
+export interface GroqResult {
   ok: boolean;
   text: string;
   provider: "grok" | "fallback";
@@ -29,8 +29,9 @@ interface GrokResult {
 async function callGrokChat(
   messages: unknown[],
   model: string,
-  maxTokens = 700
-): Promise<GrokResult> {
+  maxTokens = 700,
+  jsonMode = false
+): Promise<GroqResult> {
   if (!isGrokConfigured()) {
     return {
       ok: false,
@@ -54,7 +55,11 @@ async function callGrokChat(
         model,
         messages,
         temperature: 0.5,
-        max_tokens: maxTokens,
+        max_completion_tokens: maxTokens,
+        ...(model.startsWith("openai/gpt-oss-")
+          ? { reasoning_effort: "low" }
+          : {}),
+        ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
       }),
       signal: controller.signal,
     });
@@ -99,22 +104,48 @@ async function callGrokChat(
 
 export async function askGrokNutritionText(
   systemPrompt: string,
-  userPrompt: string
-): Promise<GrokResult> {
+  userPrompt: string,
+  options?: { maxTokens?: number; jsonMode?: boolean }
+): Promise<GroqResult> {
   const model = process.env.GROQ_MODEL?.trim() || DEFAULT_TEXT_MODEL;
   return callGrokChat(
     [
       { role: "system", content: systemPrompt },
       { role: "user", content: userPrompt },
     ],
-    model
+    model,
+    options?.maxTokens ?? 700,
+    options?.jsonMode ?? false
+  );
+}
+
+export async function askGroqVisionText(
+  systemPrompt: string,
+  userPrompt: string,
+  dataUrl: string,
+  maxTokens = 700
+): Promise<GroqResult> {
+  const model = process.env.GROQ_VISION_MODEL?.trim() || DEFAULT_VISION_MODEL;
+  return callGrokChat(
+    [
+      { role: "system", content: systemPrompt },
+      {
+        role: "user",
+        content: [
+          { type: "text", text: userPrompt },
+          { type: "image_url", image_url: { url: dataUrl } },
+        ],
+      },
+    ],
+    model,
+    maxTokens
   );
 }
 
 export async function analyzeFoodImageWithGrok(
   dataUrl: string,
   userNote: string
-): Promise<GrokResult> {
+): Promise<GroqResult> {
   const model = process.env.GROQ_VISION_MODEL?.trim() || DEFAULT_VISION_MODEL;
   const systemPrompt =
     "You are a gentle educational nutrition assistant inside WellHer. Identify visible foods in the meal photograph, estimate approximate portion sizes and rough calories/protein/carbs/fat/fiber ranges as JSON ONLY (no markdown fences) with keys: items (array of {name, portion, calories, proteinG, carbsG, fatG, fiberG}), confidenceNote (string), disclaimer (string). Never give medical diagnoses.";
@@ -139,6 +170,7 @@ export async function analyzeFoodImageWithGrok(
       },
     ],
     model,
-    800
+    800,
+    true
   );
 }

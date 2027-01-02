@@ -11,13 +11,18 @@ import {
   FileCheck2,
   FileText,
   Info,
+  Loader2,
   MapPin,
+  Navigation,
   Phone,
   Search,
   ShieldCheck,
+  Sparkles,
   Stethoscope,
   UserCheck,
 } from "lucide-react";
+import { SEASONAL_GUIDANCE_TOPICS } from "@/lib/femtech/seasonal-guidance-topics";
+import type { SeasonalGuidanceTopicId } from "@/lib/femtech/seasonal-guidance-topics";
 import {
   DOCTOR_SPECIALTIES,
   VERIFIED_DOCTORS,
@@ -78,6 +83,18 @@ export function DoctorDirectoryWorkspace() {
   const [selectedSpecialty, setSelectedSpecialty] =
     useState<DoctorSpecialty>("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const [seasonalTopic, setSeasonalTopic] =
+    useState<SeasonalGuidanceTopicId>("cold-flu");
+  const [seasonalGuidance, setSeasonalGuidance] = useState<string | null>(null);
+  const [guidanceError, setGuidanceError] = useState<string | null>(null);
+  const [guidanceLoading, setGuidanceLoading] = useState(false);
+  const [coordinates, setCoordinates] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
+  const [manualLocation, setManualLocation] = useState("");
+  const [locationError, setLocationError] = useState<string | null>(null);
+  const [locationLoading, setLocationLoading] = useState(false);
 
   const hasVerifiedListings = VERIFIED_DOCTORS.some(
     (doc) => doc.verified && doc.consentRecorded
@@ -109,6 +126,68 @@ export function DoctorDirectoryWorkspace() {
         .includes(q);
     });
   }, [searchQuery, selectedSpecialty]);
+
+  const handleGetSeasonalGuidance = async () => {
+    setGuidanceLoading(true);
+    setGuidanceError(null);
+    setSeasonalGuidance(null);
+    try {
+      const response = await fetch("/api/femtech/seasonal-guidance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic: seasonalTopic }),
+      });
+      const json = await response.json();
+      if (!response.ok || !json.success) {
+        setGuidanceError(json.message ?? "Unable to get seasonal guidance.");
+        return;
+      }
+      setSeasonalGuidance(json.data.guidance);
+    } catch {
+      setGuidanceError("Network error while requesting seasonal guidance.");
+    } finally {
+      setGuidanceLoading(false);
+    }
+  };
+
+  const handleUseCurrentLocation = () => {
+    setLocationError(null);
+    if (!navigator.geolocation) {
+      setLocationError("Location access is not available in this browser.");
+      return;
+    }
+
+    setLocationLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords: current }) => {
+        setCoordinates({
+          latitude: current.latitude,
+          longitude: current.longitude,
+        });
+        setManualLocation("");
+        setLocationLoading(false);
+      },
+      () => {
+        setCoordinates(null);
+        setLocationError(
+          "Could not access your location. Allow location permission or enter a city/postcode."
+        );
+        setLocationLoading(false);
+      },
+      { enableHighAccuracy: false, maximumAge: 60_000, timeout: 12_000 }
+    );
+  };
+
+  const doctorSearchTerm =
+    selectedSpecialty === "All" ? "women's health doctor" : selectedSpecialty;
+  const locationTerm = coordinates
+    ? `${coordinates.latitude.toFixed(4)},${coordinates.longitude.toFixed(4)}`
+    : manualLocation.trim();
+  const mapsSearchUrl = locationTerm
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+        `${doctorSearchTerm} near ${locationTerm}`
+      )}`
+    : null;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-10">
@@ -190,6 +269,154 @@ export function DoctorDirectoryWorkspace() {
           })}
         </div>
       </header>
+
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="space-y-4 rounded-[1.75rem] border border-[#E8D5DA] bg-[#FFFDFC] p-5 shadow-[0_12px_28px_-20px_rgba(61,24,51,0.14)] sm:p-6">
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#EED2D7] bg-[#F7E0E4] text-[#8F3F5E]">
+              <Sparkles className="h-4.5 w-4.5" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="font-display text-lg font-semibold text-[#3D1833]">
+                Seasonal wellness guidance
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[#5E4752]">
+                Get general prevention and self-care information for common
+                seasonal concerns. Your selected topic is sent to the AI
+                provider only when you request guidance; no location or report
+                is included. AI guidance is not diagnosis or treatment.
+              </p>
+            </div>
+          </div>
+
+          <label className="block space-y-1.5 text-xs font-semibold text-[#4A1D3D]">
+            Choose a topic
+            <select
+              value={seasonalTopic}
+              onChange={(event) =>
+                setSeasonalTopic(event.target.value as SeasonalGuidanceTopicId)
+              }
+              className="w-full rounded-2xl border border-[#E5D3D6] bg-white px-3 py-2.5 text-sm font-normal text-[#3D1833] focus:border-[#8F3F5E] focus:outline-none"
+            >
+              {SEASONAL_GUIDANCE_TOPICS.map((topic) => (
+                <option key={topic.id} value={topic.id}>
+                  {topic.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <button
+            type="button"
+            onClick={() => void handleGetSeasonalGuidance()}
+            disabled={guidanceLoading}
+            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#4A1D3D] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#36132C] disabled:cursor-wait disabled:opacity-60"
+          >
+            {guidanceLoading ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            {guidanceLoading ? "Getting guidance..." : "Get AI guidance"}
+          </button>
+
+          {guidanceError && (
+            <p role="alert" className="rounded-xl bg-[#FDF0F4] px-3 py-2 text-xs text-[#942E50]">
+              {guidanceError}{" "}
+              {guidanceError.includes("consent") && (
+                <Link href="/complete-profile" className="font-semibold underline">
+                  Manage consent
+                </Link>
+              )}
+            </p>
+          )}
+
+          {seasonalGuidance && (
+            <div
+              role="status"
+              className="whitespace-pre-line rounded-2xl border border-[#E8D5DA] bg-[#FAF4F2] p-4 text-sm leading-relaxed text-[#3D1833]"
+            >
+              {seasonalGuidance}
+              <p className="mt-3 border-t border-[#E8D5DA] pt-2 text-[11px] text-[#6E5960]">
+                General educational information only. Contact a qualified
+                clinician for personal medical advice.
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-4 rounded-[1.75rem] border border-[#E8D5DA] bg-[#FFFDFC] p-5 shadow-[0_12px_28px_-20px_rgba(61,24,51,0.14)] sm:p-6">
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#EED2D7] bg-[#F7E0E4] text-[#8F3F5E]">
+              <MapPin className="h-4.5 w-4.5" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="font-display text-lg font-semibold text-[#3D1833]">
+                Find nearby doctors
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[#5E4752]">
+                Search Google Maps for {doctorSearchTerm.toLowerCase()} near
+                your current location or a place you enter.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleUseCurrentLocation}
+            disabled={locationLoading}
+            className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#E5D3D6] bg-white px-4 py-2 text-xs font-semibold text-[#4A1D3D] transition-colors hover:bg-[#F7E0E4] disabled:cursor-wait disabled:opacity-60"
+          >
+            {locationLoading ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            {locationLoading ? "Getting location..." : "Use my location"}
+          </button>
+
+          <label className="block space-y-1.5 text-xs font-semibold text-[#4A1D3D]">
+            Or enter a city / postcode
+            <input
+              type="text"
+              value={manualLocation}
+              onChange={(event) => {
+                setManualLocation(event.target.value);
+                setCoordinates(null);
+                setLocationError(null);
+              }}
+              maxLength={120}
+              placeholder="e.g. Bengaluru"
+              className="w-full rounded-2xl border border-[#E5D3D6] bg-white px-3 py-2.5 text-sm font-normal text-[#3D1833] placeholder:text-[#8E7780] focus:border-[#8F3F5E] focus:outline-none"
+            />
+          </label>
+
+          {locationError && (
+            <p role="status" className="text-xs text-[#942E50]">
+              {locationError}
+            </p>
+          )}
+
+          {mapsSearchUrl && (
+            <a
+              href={mapsSearchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#4A1D3D] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#36132C]"
+            >
+              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+              Search nearby on Google Maps
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          )}
+
+          <p className="text-[11px] leading-relaxed text-[#6E5960]">
+            Your location is not saved by WellHer. Coordinates are included in
+            the search link only if you choose to open Google Maps. Verify
+            provider details before booking.
+          </p>
+        </div>
+      </section>
 
       {/* Prominent Upload My Medical Report Action Card */}
       <section

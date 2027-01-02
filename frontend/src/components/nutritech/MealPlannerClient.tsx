@@ -8,8 +8,10 @@ import {
   Check,
   ChefHat,
   Info,
+  Loader2,
   Plus,
   RefreshCw,
+  Sparkles,
   Trash2,
   UtensilsCrossed,
   Wallet,
@@ -63,9 +65,12 @@ export function MealPlannerClient({
   const [draftTitle, setDraftTitle] = useState(initialDraft.title);
   const [draftNotes, setDraftNotes] = useState(initialDraft.notes);
   const [draftDays, setDraftDays] = useState<GeneratedMealDay[]>(initialDraft.days);
+  const [draftSource, setDraftSource] =
+    useState<MealPlanSummaryDTO["source"]>("template");
 
   const [savedPlans, setSavedPlans] = useState<MealPlanSummaryDTO[]>(initialPlans);
   const [saving, setSaving] = useState(false);
+  const [generatingAi, setGeneratingAi] = useState(false);
   const [loggingKey, setLoggingKey] = useState<string | null>(null);
   const [loggedKeys, setLoggedKeys] = useState<Record<string, boolean>>({});
   const [message, setMessage] = useState<string | null>(null);
@@ -135,8 +140,46 @@ export function MealPlannerClient({
     setDraftTitle(next.title);
     setDraftNotes(next.notes);
     setDraftDays(next.days);
+    setDraftSource("template");
     setMessage(null);
     setError(null);
+  };
+
+  const handleGenerateWithAi = async () => {
+    if (isPreview) {
+      setError("Log in to generate a personalized AI meal plan.");
+      return;
+    }
+
+    setGeneratingAi(true);
+    setMessage(null);
+    setError(null);
+    try {
+      const response = await fetch("/api/nutritech/meal-plans/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          planType,
+          budgetTier,
+          cuisinePreference: cuisine,
+        }),
+      });
+      const json = await response.json();
+      if (!response.ok || !json.success) {
+        setError(json.message ?? "Could not generate an AI meal plan.");
+        return;
+      }
+
+      setDraftTitle(json.data.plan.title);
+      setDraftNotes(json.data.plan.notes);
+      setDraftDays(json.data.plan.days);
+      setDraftSource("ai");
+      setMessage("AI meal plan generated. Review it and adjust anything before saving.");
+    } catch {
+      setError("Network error while generating your AI meal plan.");
+    } finally {
+      setGeneratingAi(false);
+    }
   };
 
   const handleSavePlan = async () => {
@@ -159,7 +202,7 @@ export function MealPlannerClient({
           dietaryTags: profile.dietaryPreferences,
           notes: draftNotes.trim(),
           days: draftDays,
-          source: "template",
+          source: draftSource,
         }),
       });
       const json = await response.json();
@@ -206,8 +249,9 @@ export function MealPlannerClient({
           Plan realistic, flexible meals
         </h1>
         <p className="text-sm text-ink-muted max-w-2xl leading-relaxed">
-          Builds daily or weekly templates respecting your life stage, dietary
-          preferences, allergies, and dislikes—no market prices invented.
+          Generate a personalized AI plan or use built-in daily and weekly
+          templates that respect your life stage, dietary preferences, allergies,
+          and dislikes. No market prices are invented.
         </p>
 
         <div className="flex flex-wrap gap-2 pt-2">
@@ -326,15 +370,29 @@ export function MealPlannerClient({
             <div className="flex flex-wrap gap-2.5">
               <button
                 type="button"
+                disabled={generatingAi || saving}
+                onClick={() => void handleGenerateWithAi()}
+                className="inline-flex items-center gap-2 min-h-[44px] rounded-full bg-berry px-5 text-sm font-semibold text-white hover:bg-berry-dark transition-colors disabled:opacity-60 cursor-pointer"
+              >
+                {generatingAi ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Sparkles className="h-4 w-4" />
+                )}
+                {generatingAi ? "Generating with AI..." : "Generate with AI"}
+              </button>
+              <button
+                type="button"
+                disabled={generatingAi || saving}
                 onClick={() => handleGenerate()}
-                className="inline-flex items-center gap-2 min-h-[44px] rounded-full border border-sage-border bg-sage-soft px-5 text-sm font-semibold text-sage-dark hover:bg-sage hover:text-white transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 min-h-[44px] rounded-full border border-sage-border bg-sage-soft px-5 text-sm font-semibold text-sage-dark hover:bg-sage hover:text-white transition-colors disabled:opacity-60 cursor-pointer"
               >
                 <RefreshCw className="h-4 w-4" />
                 Regenerate ideas
               </button>
               <button
                 type="button"
-                disabled={saving}
+                disabled={saving || generatingAi}
                 onClick={() => void handleSavePlan()}
                 className="inline-flex items-center gap-2 min-h-[44px] rounded-full bg-sage px-6 text-sm font-semibold text-white hover:bg-sage-dark transition-colors disabled:opacity-60 cursor-pointer"
               >
@@ -509,6 +567,7 @@ export function MealPlannerClient({
                           setDraftTitle(plan.title);
                           setDraftNotes(plan.notes);
                           setDraftDays(plan.days);
+                          setDraftSource(plan.source);
                           setPlanType(plan.planType);
                           setBudgetTier(plan.budgetTier);
                         }}

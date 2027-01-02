@@ -54,7 +54,7 @@ export async function GET() {
  * POST /api/femtech/reports
  * Accepts multipart/form-data (`file`, optional `title`, `reportDate`, `notes`),
  * validates real file bytes (PDF, PNG, JPG <= 4 MB), extracts text conservatively,
- * optionally requests terminology explanations from configured xAI Grok, and stores
+ * optionally requests terminology explanations from configured Groq models, and stores
  * strictly under the authenticated server session's userId.
  */
 export async function POST(request: Request) {
@@ -130,7 +130,7 @@ export async function POST(request: Request) {
     const parsedItems =
       extractedText.length > 0 ? parseLabMeasurementsFromText(extractedText) : [];
 
-    // Real AI terminology explanation ONLY when XAI_API_KEY is configured server-side.
+    // AI terminology explanations use the server-side Groq API key only.
     const aiResult = await generateReportExplanation({
       extractedText,
       mimeType: verifiedMime,

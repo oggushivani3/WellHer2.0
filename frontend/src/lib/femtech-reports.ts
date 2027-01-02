@@ -4,6 +4,11 @@ import { connectToDatabase } from "@/lib/mongodb";
 import FemtechHealthReport, {
   type IFemtechHealthReport,
 } from "@/models/femtechHealthReport";
+import {
+  askGrokNutritionText,
+  askGroqVisionText,
+  isGrokConfigured,
+} from "@/lib/nutriher/grok";
 import type {
   HealthReportAiStatus,
   HealthReportDetail,
@@ -17,14 +22,9 @@ import type {
 /** 4 MB limit fits safely inside Vercel serverless payloads and MongoDB BSON limits. */
 export const MAX_HEALTH_REPORT_BYTES = 4 * 1024 * 1024;
 export const MAX_EXTRACTED_TEXT_LENGTH = 20000;
-const XAI_API_URL = "https://api.x.ai/v1/chat/completions";
-const XAI_TIMEOUT_MS = 18000;
 
 export function isReportAiConfigured(): boolean {
-  const key = process.env.XAI_API_KEY?.trim();
-  if (!key) return false;
-  if (key.includes("<") || key.includes("your-api-key")) return false;
-  return key.length >= 12;
+  return isGrokConfigured();
 }
 
 /**
@@ -336,8 +336,7 @@ export function parseLabMeasurementsFromText(
 }
 
 /**
- * Calls the configured xAI Grok endpoint (server-only) to explain medical terms
- * in plain English. Returns `not-configured` honestly when XAI_API_KEY is absent.
+ * Uses Groq text or vision models (server-only) to explain report terminology.
  */
 export async function generateReportExplanation(params: {
   extractedText: string;
@@ -346,7 +345,7 @@ export async function generateReportExplanation(params: {
 }): Promise<{
   status: HealthReportAiStatus;
   explanation: string;
-  provider: "xai-grok" | "none";
+  provider: "groq" | "xai-grok" | "none";
   visionText?: string;
 }> {
   if (!isReportAiConfigured()) {
@@ -360,6 +359,14 @@ export async function generateReportExplanation(params: {
   const isImage =
     params.mimeType === "image/png" || params.mimeType === "image/jpeg";
 
+  if (isImage && !params.fileBuffer) {
+    return {
+      status: "error",
+      explanation: "",
+      provider: "none",
+    };
+  }
+
   if (!isImage && !params.extractedText.trim()) {
     return {
       status: "no-text",
@@ -368,64 +375,25 @@ export async function generateReportExplanation(params: {
     };
   }
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), XAI_TIMEOUT_MS);
-
   const systemPrompt =
     "You are an educational health-literacy assistant inside WellHer CyclHer. Explain medical terms and lab test names found in the user's report using simple, calm everyday language. Rules: (1) Only discuss tests and values explicitly present in the report. Never invent missing results or reference ranges. (2) Do NOT diagnose conditions, predict diseases, or prescribe medications/treatment. (3) Keep it concise with bullet points: What each test generally measures, any terms explained simply, and neutral questions to ask a doctor. (4) End with a one-line reminder that this is informational only and not a medical diagnosis.";
 
   try {
-    const model = isImage
-      ? process.env.XAI_VISION_MODEL?.trim() || "grok-2-vision-1212"
-      : process.env.XAI_MODEL?.trim() || "grok-2-latest";
-
-    const userContent =
+    const result =
       isImage && params.fileBuffer
-        ? [
-            {
-              type: "text",
-              text: "Read any clearly visible lab test names and values from this medical report image and explain the medical terminology simply without diagnosing.",
-            },
-            {
-              type: "image_url",
-              image_url: {
-                url: `data:${params.mimeType};base64,${params.fileBuffer.toString("base64")}`,
-              },
-            },
-          ]
-        : `Explain the medical terminology and listed test names from this extracted report text (do not diagnose or invent missing values):\n\n${params.extractedText.slice(0, 12000)}`;
+        ? await askGroqVisionText(
+            systemPrompt,
+            "Read clearly visible lab test names and values from this report image. Explain the terms simply without diagnosing.",
+            `data:${params.mimeType};base64,${params.fileBuffer.toString("base64")}`,
+            750
+          )
+        : await askGrokNutritionText(
+            systemPrompt,
+            `Explain the medical terminology and listed test names from this extracted report text. Do not diagnose or invent missing values:\n\n${params.extractedText.slice(0, 12000)}`,
+            { maxTokens: 750 }
+          );
 
-    const response = await fetch(XAI_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.XAI_API_KEY!.trim()}`,
-      },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userContent },
-        ],
-        temperature: 0.3,
-        max_tokens: 750,
-      }),
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      return {
-        status: "error",
-        explanation: "",
-        provider: "none",
-      };
-    }
-
-    const json = (await response.json()) as {
-      choices?: { message?: { content?: string } }[];
-    };
-    const explanation = json.choices?.[0]?.message?.content?.trim() ?? "";
-    if (!explanation) {
+    if (!result.ok || !result.text.trim()) {
       return {
         status: "error",
         explanation: "",
@@ -435,17 +403,19 @@ export async function generateReportExplanation(params: {
 
     return {
       status: "explained",
-      explanation: explanation.slice(0, 5800),
-      provider: "xai-grok",
+      explanation: result.text.trim().slice(0, 5800),
+      provider: "groq",
     };
-  } catch {
+  } catch (error) {
+    console.error(
+      "[femtech/reports] Groq explanation failed:",
+      error instanceof Error ? error.name : "UnknownError"
+    );
     return {
       status: "error",
       explanation: "",
       provider: "none",
     };
-  } finally {
-    clearTimeout(timer);
   }
 }
 
@@ -515,7 +485,10 @@ export function serializeReportDetail(
         }))
       : [],
     aiExplanation: doc.aiExplanation ?? "",
-    aiProvider: doc.aiProvider === "xai-grok" ? "xai-grok" : "none",
+    aiProvider:
+      doc.aiProvider === "groq" || doc.aiProvider === "xai-grok"
+        ? doc.aiProvider
+        : "none",
   };
 }
 

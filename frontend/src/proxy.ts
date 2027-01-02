@@ -21,14 +21,6 @@ const PROTECTED_PREFIXES = [
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  const isProtected = PROTECTED_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-  );
-
-  if (!isProtected) {
-    return NextResponse.next();
-  }
-
   const hasSessionCookie = request.cookies
     .getAll()
     .some(
@@ -36,6 +28,26 @@ export function proxy(request: NextRequest) {
         cookie.name.startsWith("authjs.session-token") ||
         cookie.name.startsWith("__Secure-authjs.session-token")
     );
+
+  if (pathname === "/login" && hasSessionCookie) {
+    const callbackUrl = request.nextUrl.searchParams.get("callbackUrl");
+    const safeCallback =
+      callbackUrl &&
+      callbackUrl !== "/" &&
+      callbackUrl.startsWith("/") &&
+      !callbackUrl.startsWith("//")
+        ? callbackUrl
+        : "/dashboard";
+    return NextResponse.redirect(new URL(safeCallback, request.url));
+  }
+
+  const isProtected = PROTECTED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+
+  if (!isProtected) {
+    return NextResponse.next();
+  }
 
   if (!hasSessionCookie) {
     const loginUrl = new URL("/login", request.url);
@@ -48,6 +60,7 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/login",
     "/dashboard/:path*",
     "/complete-profile/:path*",
     "/nutritech/:path*",

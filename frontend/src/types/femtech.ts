@@ -291,7 +291,7 @@ export interface HealthReportDetail extends HealthReportSummary {
   extractedText: string;
   parsedItems: HealthReportLabItem[];
   aiExplanation: string;
-  aiProvider: "xai-grok" | "none";
+  aiProvider: "groq" | "xai-grok" | "none";
 }
 
 export interface HealthReportsListData {

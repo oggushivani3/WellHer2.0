@@ -187,7 +187,7 @@ export function SignupForm() {
 
   const handleWelcomeHome = () => {
     setWelcomeOpen(false);
-    router.push("/");
+    router.replace("/dashboard");
     router.refresh();
   };
 

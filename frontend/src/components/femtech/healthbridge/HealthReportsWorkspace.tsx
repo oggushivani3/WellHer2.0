@@ -348,7 +348,7 @@ export function HealthReportsWorkspace() {
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             {aiConfigured
               ? "AI term explanations active"
-              : "AI explanations unavailable (no XAI_API_KEY)"}
+              : "AI explanations unavailable (no GROQ_API_KEY)"}
           </span>
         </div>
       </header>
@@ -764,7 +764,7 @@ export function HealthReportsWorkspace() {
                     ) : (
                       <p className="text-xs leading-relaxed text-[#5E4752]">
                         {detail.extractionStatus === "image-requires-vision-ai"
-                          ? "OCR / Vision AI is not configured for image reports on this server yet, so no lab values or summaries were generated. Please read the original image above or configure XAI_API_KEY."
+                          ? "Vision AI is not configured for image reports on this server yet, so no lab values or summaries were generated. Please read the original image above or configure GROQ_API_KEY."
                           : "No structured test values could be extracted reliably from this PDF (it may be scanned or use custom font encoding), so no summary or status was invented. Review the original file with a healthcare professional."}
                       </p>
                     )}
@@ -830,7 +830,7 @@ export function HealthReportsWorkspace() {
                 ) : (
                   <p className="rounded-2xl border border-[#EDE0DE] bg-[#FAF4F2] px-4 py-3 text-xs leading-relaxed text-[#6E5960]">
                     {detail.extractionStatus === "image-requires-vision-ai"
-                      ? "This is an image report. No automated lab numbers were invented—please view the original image above or configure XAI_API_KEY for vision-based terminology explanations."
+                      ? "This is an image report. No automated lab numbers were invented—please view the original image above or configure GROQ_API_KEY for vision-based terminology explanations."
                       : "No structured lab test rows could be reliably parsed from this document. Check the extracted text below or refer directly to the original file."}
                   </p>
                 )}
@@ -851,7 +851,7 @@ export function HealthReportsWorkspace() {
                   <p className="text-xs leading-relaxed text-[#5E4752]">
                     AI explanations are <strong>not active</strong> because{" "}
                     <code className="rounded bg-white/80 px-1 py-0.5 font-mono text-[11px]">
-                      XAI_API_KEY
+                      GROQ_API_KEY
                     </code>{" "}
                     is not configured on this server. No fake explanation was
                     generated.

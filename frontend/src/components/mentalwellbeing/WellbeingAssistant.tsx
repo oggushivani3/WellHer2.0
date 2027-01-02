@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Loader2,
   Lock,
@@ -30,6 +30,7 @@ export function WellbeingAssistant({
   dbConfigured,
 }: WellbeingAssistantProps) {
   const msgCounterRef = useRef(0);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
   const [messages, setMessages] = useState<AssistantMessage[]>([
     {
       id: "welcome",
@@ -44,6 +45,16 @@ export function WellbeingAssistant({
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    const container = messagesContainerRef.current;
+    if (container) {
+      container.scrollTo({
+        top: container.scrollHeight,
+        behavior: "smooth",
+      });
+    }
+  }, [messages, sending]);
 
   const sendMessage = async (text: string) => {
     const trimmed = text.trim();
@@ -195,7 +206,10 @@ export function WellbeingAssistant({
         </div>
 
         {/* Messages */}
-        <div className="p-5 sm:p-6 space-y-4 max-h-[440px] overflow-y-auto">
+        <div
+          ref={messagesContainerRef}
+          className="p-5 sm:p-6 space-y-4 max-h-[440px] overflow-y-auto"
+        >
           {messages.map((msg) => {
             const isUser = msg.role === "user";
             return (

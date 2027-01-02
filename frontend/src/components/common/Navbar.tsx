@@ -29,12 +29,14 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const pathname = usePathname();
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [compactSearchOpen, setCompactSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [visibleReminders, setVisibleReminders] =
+    useState(REMINDER_SUGGESTIONS);
   const searchRef = useRef<HTMLDivElement>(null);
   const compactSearchRef = useRef<HTMLDivElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);
@@ -87,6 +89,7 @@ export function Navbar() {
 
   const handleLogout = async () => {
     setMobileOpen(false);
+    setNotificationsOpen(false);
     await signOut({ callbackUrl: "/" });
   };
 
@@ -259,39 +262,76 @@ export function Navbar() {
               </div>
             )}
           </div>
-          <div ref={notificationsRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setNotificationsOpen((open) => !open)}
-              aria-label="View wellness notifications"
-              aria-expanded={notificationsOpen}
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-strong bg-surface text-ink-muted hover:bg-berry-soft transition-colors cursor-pointer"
-            >
-              <Bell className="h-4.5 w-4.5" aria-hidden="true" />
-              <span className="absolute -top-1 -right-1 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-[#D96D9A] px-1 text-[10px] font-semibold text-white">
-                {REMINDER_SUGGESTIONS.length}
-              </span>
-            </button>
-            {notificationsOpen && (
-              <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-line-strong bg-white p-3 shadow-[0_18px_36px_-16px_rgba(75,42,82,0.22)] z-50 space-y-2">
-                <div className="flex items-center justify-between px-1 pb-1.5 border-b border-[#F3E2EC]">
-                  <p className="text-xs font-semibold text-ink">Gentle Reminders</p>
-                  <span className="text-[11px] text-ink-muted">Suggested</span>
+          {status === "authenticated" && user && (
+            <div ref={notificationsRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setNotificationsOpen((open) => !open)}
+                aria-label="View wellness notifications"
+                aria-expanded={notificationsOpen}
+                className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-strong bg-surface text-ink-muted hover:bg-berry-soft transition-colors cursor-pointer"
+              >
+                <Bell className="h-4.5 w-4.5" aria-hidden="true" />
+                {visibleReminders.length > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-[#D96D9A] px-1 text-[10px] font-semibold text-white">
+                    {visibleReminders.length}
+                  </span>
+                )}
+              </button>
+              {notificationsOpen && (
+                <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-line-strong bg-white p-3 shadow-[0_18px_36px_-16px_rgba(75,42,82,0.22)] z-50 space-y-2">
+                  <div className="flex items-center justify-between px-1 pb-1.5 border-b border-[#F3E2EC]">
+                    <p className="text-xs font-semibold text-ink">Gentle Reminders</p>
+                    {visibleReminders.length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => setVisibleReminders([])}
+                        aria-label="Clear all notifications"
+                        className="inline-flex items-center gap-1 text-[11px] text-ink-muted hover:text-berry-dark"
+                      >
+                        Clear all <X className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                    ) : (
+                      <span className="text-[11px] text-ink-muted">Suggested</span>
+                    )}
+                  </div>
+                  {visibleReminders.length === 0 ? (
+                    <p className="px-2 py-3 text-xs text-ink-muted">
+                      No reminders to show.
+                    </p>
+                  ) : (
+                    visibleReminders.map((reminder) => (
+                      <div
+                        key={reminder.id}
+                        className="flex items-start gap-1 rounded-xl hover:bg-berry-soft transition-colors"
+                      >
+                        <Link
+                          href={reminder.href}
+                          onClick={() => setNotificationsOpen(false)}
+                          className="min-w-0 flex-1 rounded-xl px-2.5 py-2"
+                        >
+                          <p className="text-xs font-semibold text-ink">{reminder.title}</p>
+                          <p className="text-[11px] text-ink-muted">{reminder.cadence}</p>
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setVisibleReminders((current) =>
+                              current.filter((item) => item.id !== reminder.id)
+                            )
+                          }
+                          aria-label={`Dismiss ${reminder.title}`}
+                          className="mr-1 mt-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-white hover:text-berry-dark"
+                        >
+                          <X className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    ))
+                  )}
                 </div>
-                {REMINDER_SUGGESTIONS.map((reminder) => (
-                  <Link
-                    key={reminder.id}
-                    href={reminder.href}
-                    onClick={() => setNotificationsOpen(false)}
-                    className="block rounded-xl px-2.5 py-2 hover:bg-berry-soft transition-colors"
-                  >
-                    <p className="text-xs font-semibold text-ink">{reminder.title}</p>
-                    <p className="text-[11px] text-ink-muted">{reminder.cadence}</p>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
           {user ? (
             <>
               <Link

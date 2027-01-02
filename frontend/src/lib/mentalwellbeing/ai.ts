@@ -4,7 +4,7 @@
  */
 
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
-const DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile";
+const DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b";
 const REQUEST_TIMEOUT_MS = 12_000;
 
 export interface GroqChatMessage {
@@ -58,7 +58,10 @@ export async function generateGroqCompletion(
         model,
         messages,
         temperature: options?.temperature ?? 0.6,
-        max_tokens: options?.maxTokens ?? 400,
+        max_completion_tokens: options?.maxTokens ?? 400,
+        ...(model.startsWith("openai/gpt-oss-")
+          ? { reasoning_effort: "low" }
+          : {}),
       }),
       signal: controller.signal,
     });

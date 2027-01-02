@@ -12,7 +12,9 @@ export function LoginForm() {
   const rawCallback = searchParams.get("callbackUrl") || "/dashboard";
   // Only allow safe internal relative redirects.
   const callbackUrl =
-    rawCallback.startsWith("/") && !rawCallback.startsWith("//")
+    rawCallback !== "/" &&
+    rawCallback.startsWith("/") &&
+    !rawCallback.startsWith("//")
       ? rawCallback
       : "/dashboard";
   const justRegistered = searchParams.get("registered") === "1";
@@ -43,7 +45,7 @@ export function LoginForm() {
         return;
       }
 
-      router.push(callbackUrl);
+      router.replace(callbackUrl);
       router.refresh();
     } catch {
       setError("Unable to sign in right now. Please try again.");
