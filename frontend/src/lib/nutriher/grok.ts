@@ -26,6 +26,11 @@ export interface GroqResult {
   error?: string;
 }
 
+export interface GroqConversationMessage {
+  role: "system" | "user" | "assistant";
+  content: string;
+}
+
 async function callGrokChat(
   messages: unknown[],
   model: string,
@@ -117,6 +122,14 @@ export async function askGrokNutritionText(
     options?.maxTokens ?? 700,
     options?.jsonMode ?? false
   );
+}
+
+export async function completeGroqConversation(
+  messages: readonly GroqConversationMessage[],
+  maxTokens = 400
+): Promise<GroqResult> {
+  const model = process.env.GROQ_MODEL?.trim() || DEFAULT_TEXT_MODEL;
+  return callGrokChat([...messages], model, maxTokens);
 }
 
 export async function askGroqVisionText(
